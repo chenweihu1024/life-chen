@@ -10,5 +10,5 @@ const entries = await listEntries("records");
   <header class="page-head">
     <h1 class="page-title">记录</h1>
   </header>
-  <EntryList kind="records" entries={entries} empty="还没有记录。" />
+  {entries.length > 0 && <EntryList kind="records" entries={entries} empty="" />}
 </Base>

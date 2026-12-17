@@ -7,16 +7,16 @@ const night: RGB[] = [
   [8, 10, 18],
 ];
 const blueHour: RGB[] = [
-  [36, 48, 92],
-  [92, 84, 130],
-  [214, 112, 86],
-  [36, 28, 44],
+  [18, 26, 52],
+  [36, 34, 62],
+  [78, 52, 58],
+  [20, 18, 32],
 ];
 const morning: RGB[] = [
-  [255, 214, 176],
-  [255, 176, 132],
-  [255, 126, 78],
-  [255, 228, 198],
+  [26, 34, 58],
+  [48, 40, 58],
+  [108, 64, 56],
+  [28, 22, 34],
 ];
 
 const stars = Array.from({ length: 90 }, () => ({
@@ -26,6 +26,29 @@ const stars = Array.from({ length: 90 }, () => ({
   phase: Math.random() * Math.PI * 2,
   speed: 0.4 + Math.random() * 1.4,
 }));
+
+const snowflakes = Array.from({ length: 42 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  size: 9 + Math.random() * 11,
+  vx: 0.035 + Math.random() * 0.05,
+  vy: 0.025 + Math.random() * 0.04,
+  phase: Math.random() * Math.PI * 2,
+  wobble: 0.6 + Math.random() * 1.4,
+}));
+
+const sunRings = Array.from({ length: 14 }, () => ({
+  x: Math.random(),
+  y: Math.random() * 0.85,
+  radius: 7 + Math.random() * 16,
+  vx: 0.012 + Math.random() * 0.016,
+  vy: 0.006 + Math.random() * 0.01,
+  phase: Math.random() * Math.PI * 2,
+}));
+
+function wrap(value: number) {
+  return value - Math.floor(value);
+}
 
 function smooth(t: number) {
   const x = Math.min(1, Math.max(0, t));
@@ -75,8 +98,8 @@ function startSky() {
   const updateDawn = () => {
     const distance = Math.max(window.innerHeight * 1.15, 1);
     dawn = Math.min(1, Math.max(0, window.scrollY / distance));
-    document.documentElement.style.setProperty("--dawn", dawn.toFixed(4));
-    document.documentElement.style.colorScheme = dawn > 0.62 ? "light" : "dark";
+    document.documentElement.style.setProperty("--dawn", (dawn * 0.32).toFixed(4));
+    document.documentElement.style.colorScheme = "dark";
   };
 
   const draw = (time: number) => {
@@ -91,7 +114,7 @@ function startSky() {
     context.fillStyle = sky;
     context.fillRect(0, 0, width, height);
 
-    const starAlpha = Math.max(0, 1 - dawn * 1.4);
+    const starAlpha = Math.max(0, 1 - dawn * 0.72);
     if (starAlpha > 0.02) {
       for (const star of stars) {
         const twinkle = motion.matches
@@ -108,9 +131,9 @@ function startSky() {
       const drift = motion.matches ? index * 0.2 : (time * 0.000018 * (index + 1) + index * 0.23) % 1.2;
       const x = (drift - 0.1) * width;
       const y = height * (0.62 + index * 0.05) - dawn * height * 0.12;
-      const mist = mixColor([48, 58, 92], [255, 190, 156], dawn);
+      const mist = mixColor([32, 38, 64], [120, 78, 68], dawn);
       const glow = context.createRadialGradient(x, y, 8, x, y, width * 0.26);
-      glow.addColorStop(0, rgb(mist, 0.04 + dawn * 0.1));
+      glow.addColorStop(0, rgb(mist, 0.03 + dawn * 0.035));
       glow.addColorStop(1, rgb(mist, 0));
       context.fillStyle = glow;
       context.beginPath();
@@ -118,22 +141,43 @@ function startSky() {
       context.fill();
     }
 
-    const sunRise = smooth(Math.min(1, Math.max(0, (dawn - 0.25) / 0.75)));
-    const sunX = width * 0.74;
-    const sunY = mix(height * 1.08, height * 0.56, sunRise);
-    const sunRadius = Math.min(width, height) * 0.055;
-    const halo = context.createRadialGradient(sunX, sunY, sunRadius * 0.2, sunX, sunY, sunRadius * 8);
-    halo.addColorStop(0, `rgba(255, 228, 186, ${0.12 + sunRise * 0.5})`);
-    halo.addColorStop(0.28, `rgba(255, 140, 72, ${0.06 + sunRise * 0.22})`);
+    const sunRise = smooth(Math.min(1, Math.max(0, (dawn - 0.18) / 0.82)));
+    const sunX = width * 0.68;
+    const sunY = mix(height * 0.94, height * 0.64, sunRise);
+    const sunRadius = Math.min(width, height) * 0.16;
+    const halo = context.createRadialGradient(sunX, sunY, sunRadius * 0.2, sunX, sunY, sunRadius * 2.6);
+    halo.addColorStop(0, `rgba(255, 214, 160, ${0.05 + sunRise * 0.16})`);
+    halo.addColorStop(0.42, `rgba(255, 140, 78, ${0.03 + sunRise * 0.07})`);
     halo.addColorStop(1, "rgba(255, 120, 60, 0)");
     context.fillStyle = halo;
     context.fillRect(0, 0, width, height);
-    if (sunRise > 0.04) {
+    if (sunRise > 0.02) {
+      const body = context.createRadialGradient(sunX, sunY - sunRadius * 0.08, sunRadius * 0.05, sunX, sunY, sunRadius);
+      body.addColorStop(0, `rgba(255, 246, 226, ${0.22 + sunRise * 0.55})`);
+      body.addColorStop(0.38, `rgba(255, 206, 140, ${0.16 + sunRise * 0.28})`);
+      body.addColorStop(0.72, `rgba(255, 150, 80, ${0.05 + sunRise * 0.08})`);
+      body.addColorStop(1, "rgba(255, 120, 60, 0)");
+      context.fillStyle = body;
       context.beginPath();
-      context.fillStyle = `rgba(255, 246, 226, ${Math.min(1, sunRise * 1.15)})`;
       context.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
       context.fill();
     }
+
+    const ridge = height * 0.78;
+    context.beginPath();
+    context.moveTo(0, height);
+    context.lineTo(0, ridge + height * 0.02);
+    context.lineTo(width * 0.16, ridge - height * 0.035);
+    context.lineTo(width * 0.34, ridge + height * 0.018);
+    context.lineTo(width * 0.52, ridge - height * 0.02);
+    context.lineTo(width * 0.66, ridge - height * 0.09);
+    context.lineTo(width * 0.8, ridge - height * 0.012);
+    context.lineTo(width, ridge + height * 0.028);
+    context.lineTo(width, height);
+    context.closePath();
+    const hill = mixColor([6, 8, 16], [22, 14, 16], dawn);
+    context.fillStyle = rgb(hill);
+    context.fill();
 
     const lamp = Math.max(0, 1 - dawn * 1.7);
     if (lamp > 0.03) {
@@ -144,6 +188,43 @@ function startSky() {
       lampGlow.addColorStop(1, "rgba(240, 176, 64, 0)");
       context.fillStyle = lampGlow;
       context.fillRect(0, 0, width, height);
+    }
+
+    const seconds = time * 0.001;
+    const snowAlpha = Math.max(0, 1 - smooth(dawn / 0.48));
+    if (snowAlpha > 0.02) {
+      const pixel = window.devicePixelRatio || 1;
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      for (const flake of snowflakes) {
+        const moved = motion.matches ? 0 : seconds;
+        const x =
+          wrap(flake.x + moved * flake.vx + Math.sin(seconds * flake.wobble + flake.phase) * 0.018) * width;
+        const y = wrap(flake.y + moved * flake.vy) * height;
+        context.font = `${Math.round(flake.size * pixel)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+        context.globalAlpha = snowAlpha * (0.62 + 0.38 * (0.5 + 0.5 * Math.sin(flake.phase)));
+        context.fillText("❄️", x, y);
+      }
+      context.globalAlpha = 1;
+    }
+
+    const sunAlpha = smooth(Math.max(0, (dawn - 0.4) / 0.28));
+    if (sunAlpha > 0.02) {
+      for (const ring of sunRings) {
+        const moved = motion.matches ? 0 : seconds;
+        const x = wrap(ring.x + moved * ring.vx) * width;
+        const y = wrap(ring.y + moved * ring.vy) * height;
+        const pulse = motion.matches ? 1 : 0.92 + 0.08 * Math.sin(seconds * 0.6 + ring.phase);
+        const radius = ring.radius * (window.devicePixelRatio || 1) * pulse * 3.2;
+        const glow = context.createRadialGradient(x, y, 0, x, y, radius);
+        glow.addColorStop(0, `rgba(255, 214, 150, ${sunAlpha * 0.11})`);
+        glow.addColorStop(0.42, `rgba(255, 176, 96, ${sunAlpha * 0.035})`);
+        glow.addColorStop(1, "rgba(255, 150, 70, 0)");
+        context.fillStyle = glow;
+        context.beginPath();
+        context.ellipse(x, y, radius * (1.15 + 0.45 * Math.sin(ring.phase)), radius * (0.62 + 0.2 * Math.cos(ring.phase)), ring.phase, 0, Math.PI * 2);
+        context.fill();
+      }
     }
 
     host.__lifeSky = requestAnimationFrame(draw);

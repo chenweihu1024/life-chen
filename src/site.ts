@@ -6,9 +6,11 @@ export const site = {
   },
   description: "眼前的黑夜是通往黎明的必经之路。",
   nav: [
-    { href: "/", label: "首页" },
-    { href: "/records/", label: "记录" },
-    { href: "/notes/", label: "随记" },
-    { href: "/about/", label: "关于" },
+    { href: "/", label: "首页", en: "HOME" },
+    { href: "/notes/", label: "随记", en: "NOTES" },
+    { href: "/thoughts/", label: "思考", en: "THOUGHTS" },
+    { href: "/sediment/", label: "沉淀", en: "DEPTH" },
+    { href: "/toys/", label: "小玩意", en: "TOYS" },
+    { href: "/about/", label: "关于", en: "ABOUT" },
   ],
 };

@@ -6,9 +6,10 @@ import { withBase } from "../lib/paths";
 interface Props {
   title?: string;
   description?: string;
+  ambience?: boolean;
 }
 
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, ambience = true } = Astro.props;
 const pageTitle = title ? `${title} · ${site.name}` : site.name;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 
@@ -32,29 +33,49 @@ function current(href: string) {
     <canvas id="sky" aria-hidden="true"></canvas>
     <div class="street">
       <header class="top">
-        <a class="brand" href={withBase("/")}>{site.name}</a>
-        <nav aria-label="主导航">
-          <ul class="nav">
-            {
-              site.nav.map((item) => (
-                <li>
-                  <a href={withBase(item.href)} aria-current={current(item.href) ? "page" : undefined}>
-                    {item.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
+        <div class="brand-lockup">
+          <a class="brand" href={withBase("/")}>{site.name}</a>
+          <span class="motto">好好吃饭，好好生活</span>
+        </div>
+        <div class="top-tools">
+          <nav aria-label="主导航">
+            <ul class="nav">
+              {
+                site.nav.map((item) => (
+                  <li>
+                    <a href={withBase(item.href)} aria-current={current(item.href) ? "page" : undefined}>
+                      <span class="nav-zh">{item.label}</span>
+                      <span class="nav-en">{item.en}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+          {
+            ambience && (
+              <button class="music" type="button" data-ambience aria-pressed="false" aria-label="播放背景音乐">
+                <span aria-hidden="true">♪</span>
+              </button>
+            )
+          }
+        </div>
       </header>
       <slot />
       <footer class="foot">
-        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span>© {new Date().getFullYear()} {site.name} 好好吃饭，好好生活</span>
         <span>生活记录</span>
       </footer>
     </div>
     <script>
       import "../scripts/sky.ts";
     </script>
+    {
+      ambience && (
+        <script>
+          import "../scripts/ambience.ts";
+        </script>
+      )
+    }
   </body>
 </html>

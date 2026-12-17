@@ -1,0 +1,157 @@
+---
+import Base from "../layouts/Base.astro";
+import { withBase } from "../lib/paths";
+
+const clips = [
+  {
+    label: "钢琴 1",
+    note: "肖邦《夜曲》Op. 9 No. 2，约 34 秒",
+    src: withBase("/audio/piano-1.m4a"),
+  },
+  {
+    label: "钢琴 2",
+    note: "肖邦《夜曲》Op. 37 No. 1，约 34 秒",
+    src: withBase("/audio/piano-2.m4a"),
+  },
+  {
+    label: "钢琴 3",
+    note: "肖邦《夜曲》遗作 Op. 72，约 34 秒",
+    src: withBase("/audio/piano-3.m4a"),
+  },
+  {
+    label: "篝火 1",
+    note: "壁炉里的木柴，约 32 秒",
+    src: withBase("/audio/hearth-1.m4a"),
+  },
+  {
+    label: "篝火 2",
+    note: "更旺的篝火，约 32 秒",
+    src: withBase("/audio/hearth-2.m4a"),
+  },
+];
+---
+
+<Base title="试听" ambience={false}>
+  <section class="samples">
+    <header class="page-head">
+      <h1 class="page-title">试听</h1>
+      <p>点一下播放，再点一下停止。一次只响一段。</p>
+    </header>
+    <ul class="sample-list">
+      {
+        clips.map((clip) => (
+          <li>
+            <div>
+              <strong class="label">{clip.label}</strong>
+              <span class="note">{clip.note}</span>
+            </div>
+            <button type="button" data-play aria-pressed="false">
+              播放
+            </button>
+            <audio preload="none" src={clip.src} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="credit">
+      钢琴是 Musopen 的录音，CC0。篝火 1 是波兰 Kłodzko 一座壁炉的实地录音，公有领域。篝火 2 来自 Work With
+      Sounds / La Fonderie，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。
+    </p>
+  </section>
+</Base>
+
+<script>
+  const rows = document.querySelectorAll<HTMLLIElement>(".sample-list li");
+
+  const paint = (button: HTMLButtonElement, playing: boolean) => {
+    button.textContent = playing ? "停止" : "播放";
+    button.setAttribute("aria-pressed", String(playing));
+  };
+
+  for (const row of rows) {
+    const button = row.querySelector<HTMLButtonElement>("[data-play]");
+    const audio = row.querySelector<HTMLAudioElement>("audio");
+    if (!button || !audio) continue;
+
+    button.addEventListener("click", () => {
+      if (!audio.paused) {
+        audio.pause();
+        audio.currentTime = 0;
+        paint(button, false);
+        return;
+      }
+      for (const other of rows) {
+        const otherAudio = other.querySelector<HTMLAudioElement>("audio");
+        const otherButton = other.querySelector<HTMLButtonElement>("[data-play]");
+        if (!otherAudio || !otherButton || otherAudio === audio) continue;
+        otherAudio.pause();
+        otherAudio.currentTime = 0;
+        paint(otherButton, false);
+      }
+      void audio.play();
+      paint(button, true);
+    });
+
+    audio.addEventListener("ended", () => {
+      audio.currentTime = 0;
+      paint(button, false);
+    });
+  }
+</script>
+
+<style>
+  .samples {
+    max-width: 40rem;
+  }
+
+  .sample-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sample-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.05rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .sample-list .label {
+    font-size: 1.2rem;
+    font-weight: 550;
+  }
+
+  .sample-list .note {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--faint);
+    font-size: 0.92rem;
+  }
+
+  .sample-list button {
+    flex: none;
+    min-width: 4.6rem;
+    padding: 0.42rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .sample-list button[aria-pressed="true"] {
+    border-color: #e08a3c;
+    color: #e08a3c;
+  }
+
+  .credit {
+    margin: 1.6rem 0 0;
+    color: var(--faint);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+</style>

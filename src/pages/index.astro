@@ -1,31 +1,38 @@
 ---
 import Base from "../layouts/Base.astro";
-import EntryList from "../components/EntryList.astro";
 import { site } from "../site";
-import { listEntries } from "../lib/entries";
+import { withBase } from "../lib/paths";
 
-const records = (await listEntries("records")).slice(0, 5);
-const notes = (await listEntries("notes")).slice(0, 5);
+const modules = [
+  { href: "/notes/", label: "随记" },
+  { href: "/thoughts/", label: "思考" },
+  { href: "/toys/", label: "工具" },
+  { href: "/about/", label: "关于" },
+];
 ---
 
 <Base>
   <section class="hero">
     <h1>{site.name}</h1>
     <p class="tagline">
-      <span class="zh">{site.tagline.zh}</span>
+      <span class="zh">眼前的<strong class="word-night">黑夜</strong>是通往<strong class="word-dawn">黎明</strong>的必经之路。</span>
       <span class="en" lang="en">{site.tagline.en}</span>
     </p>
+    <div class="actions">
+      <a class="primary" href={withBase("/notes/")}>随记 →</a>
+      <a class="secondary" href={withBase("/thoughts/")}>思考</a>
+    </div>
   </section>
 
-  <div class="columns">
-    <section class="block" aria-labelledby="records-heading">
-      <h2 id="records-heading">记录</h2>
-      <EntryList kind="records" entries={records} empty="还没有记录。" />
-    </section>
-
-    <section class="block" aria-labelledby="notes-heading">
-      <h2 id="notes-heading">随记</h2>
-      <EntryList kind="notes" entries={notes} empty="还没有随记。" />
-    </section>
+  <div class="modules">
+    {
+      modules.map((item) => (
+        <section class="block">
+          <h2>
+            <a href={withBase(item.href)}>{item.label}</a>
+          </h2>
+        </section>
+      ))
+    }
   </div>
 </Base>
