@@ -1,0 +1,14 @@
+---
+import Base from "../../layouts/Base.astro";
+import EntryList from "../../components/EntryList.astro";
+import { listEntries } from "../../lib/entries";
+
+const entries = await listEntries("records");
+---
+
+<Base title="记录">
+  <header class="page-head">
+    <h1 class="page-title">记录</h1>
+  </header>
+  <EntryList kind="records" entries={entries} empty="还没有记录。" />
+</Base>

@@ -1,0 +1,31 @@
+---
+import Base from "../layouts/Base.astro";
+import EntryList from "../components/EntryList.astro";
+import { site } from "../site";
+import { listEntries } from "../lib/entries";
+
+const records = (await listEntries("records")).slice(0, 5);
+const notes = (await listEntries("notes")).slice(0, 5);
+---
+
+<Base>
+  <section class="hero">
+    <h1>{site.name}</h1>
+    <p class="tagline">
+      <span class="zh">{site.tagline.zh}</span>
+      <span class="en" lang="en">{site.tagline.en}</span>
+    </p>
+  </section>
+
+  <div class="columns">
+    <section class="block" aria-labelledby="records-heading">
+      <h2 id="records-heading">记录</h2>
+      <EntryList kind="records" entries={records} empty="还没有记录。" />
+    </section>
+
+    <section class="block" aria-labelledby="notes-heading">
+      <h2 id="notes-heading">随记</h2>
+      <EntryList kind="notes" entries={notes} empty="还没有随记。" />
+    </section>
+  </div>
+</Base>

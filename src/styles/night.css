@@ -1,0 +1,266 @@
+:root {
+  --dawn: 0;
+  --ink: color-mix(in srgb, #f4efe6 calc((1 - var(--dawn)) * 100%), #2a1b12);
+  --muted: color-mix(in srgb, #c2b6a8 calc((1 - var(--dawn)) * 100%), #6d5344);
+  --faint: color-mix(in srgb, #9a9086 calc((1 - var(--dawn)) * 100%), #8d684c);
+  --line: color-mix(
+    in srgb,
+    rgba(243, 239, 230, 0.18) calc((1 - var(--dawn)) * 100%),
+    rgba(48, 28, 16, 0.16)
+  );
+  --lamp: #e08a3c;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: #070b14;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+#sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--lamp);
+}
+
+.street {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  min-height: 210vh;
+  margin: 0;
+  padding: 1.35rem clamp(1.25rem, 4vw, 4.25rem) 3rem;
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav a {
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.nav a[aria-current="page"] {
+  color: var(--ink);
+  box-shadow: inset 0 -1px 0 var(--lamp);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(100vh - 6.5rem);
+  padding: 0 0 10vh;
+}
+
+.hero h1 {
+  margin: 0;
+  max-width: 14ch;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: clamp(4rem, 9vw, 7.4rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 0.98;
+}
+
+.tagline {
+  max-width: 46rem;
+  margin: 1.6rem 0 0;
+}
+
+.tagline .zh {
+  display: block;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: clamp(1.35rem, 2.5vw, 2rem);
+  line-height: 1.45;
+}
+
+.tagline .en {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--muted);
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Songti SC", serif;
+  font-size: clamp(1.02rem, 1.7vw, 1.28rem);
+  font-style: italic;
+  letter-spacing: 0.01em;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 6vw;
+}
+
+.block {
+  padding: 1.8rem 0 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.block h2,
+.page-title {
+  margin: 0 0 1rem;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 500;
+}
+
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entries li + li {
+  border-top: 1px solid var(--line);
+}
+
+.entries a {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 1rem;
+  padding: 0.95rem 0;
+  text-decoration: none;
+}
+
+.entries time,
+.article time {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.entries strong {
+  font-weight: 550;
+}
+
+.summary {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.empty {
+  margin: 0 0 1.4rem;
+  color: var(--faint);
+}
+
+.page-head {
+  padding: 12vh 0 1.5rem;
+}
+
+.page-head p,
+.article time {
+  color: var(--faint);
+}
+
+.article h1 {
+  margin: 0.35rem 0 1.4rem;
+  max-width: 18ch;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.prose {
+  max-width: 44rem;
+}
+
+.prose p,
+.prose ul {
+  margin: 0 0 1rem;
+}
+
+.prose a {
+  color: color-mix(in srgb, #9eb4c8 calc((1 - var(--dawn)) * 100%), #8a3e16);
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 800px) {
+  .columns,
+  .top,
+  .entries a,
+  .foot {
+    display: block;
+  }
+
+  .nav {
+    margin-top: 0.75rem;
+  }
+
+  .hero {
+    min-height: calc(100svh - 7rem);
+    justify-content: flex-end;
+  }
+
+  .hero h1 {
+    font-size: clamp(3.1rem, 16vw, 4.4rem);
+  }
+
+  .entries time {
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+}

@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { entryPath, formatDate } from "../lib/entries";
+
+interface Props {
+  kind: "records" | "notes";
+  entries: CollectionEntry<"records">[] | CollectionEntry<"notes">[];
+  empty: string;
+}
+
+const { kind, entries, empty } = Astro.props;
+---
+
+{
+  entries.length === 0 ? (
+    <p class="empty">{empty}</p>
+  ) : (
+    <ol class="entries">
+      {entries.map((entry) => (
+        <li>
+          <a href={entryPath(kind, entry)}>
+            <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
+            <span>
+              <strong>{entry.data.title}</strong>
+              {entry.data.summary && <span class="summary">{entry.data.summary}</span>}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  )
+}

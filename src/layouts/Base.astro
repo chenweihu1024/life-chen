@@ -1,0 +1,60 @@
+---
+import "../styles/night.css";
+import { site } from "../site";
+import { withBase } from "../lib/paths";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const pageTitle = title ? `${title} · ${site.name}` : site.name;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+
+function current(href: string) {
+  const target = withBase(href).replace(/\/$/, "") || "/";
+  if (href === "/") return path === target;
+  return path === target || path.startsWith(`${target}/`);
+}
+---
+
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="street">
+      <header class="top">
+        <a class="brand" href={withBase("/")}>{site.name}</a>
+        <nav aria-label="主导航">
+          <ul class="nav">
+            {
+              site.nav.map((item) => (
+                <li>
+                  <a href={withBase(item.href)} aria-current={current(item.href) ? "page" : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </header>
+      <slot />
+      <footer class="foot">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span>生活记录</span>
+      </footer>
+    </div>
+    <script>
+      import "../scripts/sky.ts";
+    </script>
+  </body>
+</html>

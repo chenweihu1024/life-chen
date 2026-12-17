@@ -1,0 +1,14 @@
+---
+import Base from "../../layouts/Base.astro";
+import EntryList from "../../components/EntryList.astro";
+import { listEntries } from "../../lib/entries";
+
+const entries = await listEntries("notes");
+---
+
+<Base title="随记">
+  <header class="page-head">
+    <h1 class="page-title">随记</h1>
+  </header>
+  <EntryList kind="notes" entries={entries} empty="还没有随记。" />
+</Base>
