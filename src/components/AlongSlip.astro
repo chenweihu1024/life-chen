@@ -1,0 +1,88 @@
+---
+import type { AlongSlip } from "../data/along";
+
+interface Props {
+  slip: AlongSlip;
+  framed?: boolean;
+}
+
+const { slip, framed = false } = Astro.props;
+---
+
+<article class:list={["slip", { framed }]}>
+  {slip.date && <time class="when">{slip.date}</time>}
+  {slip.title && <h3 class="slip-title">{slip.title}</h3>}
+  <p class="slip-body">
+    {slip.body}
+    {
+      slip.href && (
+        <a class="catch" href={slip.href} target="_blank" rel="noreferrer">
+          捕风捉影
+        </a>
+      )
+    }
+  </p>
+  <p class="by">{slip.by}</p>
+</article>
+
+<style>
+  .slip {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    padding: 0.9rem 0 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .when {
+    color: var(--faint);
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+  }
+
+  .slip-title {
+    margin: 0.15rem 0 0;
+    color: #e6dfd4;
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-synthesis: none;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+
+  .slip-body {
+    margin: 0.15rem 0 0;
+    color: var(--muted);
+    font-size: 0.98rem;
+    font-weight: 400;
+    line-height: 1.7;
+    white-space: pre-line;
+  }
+
+  .catch {
+    margin-left: 0.35rem;
+    color: #c4a36a;
+    white-space: nowrap;
+  }
+
+  .catch:hover {
+    color: #e2c48a;
+  }
+
+  .by {
+    align-self: flex-end;
+    margin: 0.55rem 0 0;
+    color: var(--faint);
+    font-size: 0.86rem;
+    text-align: right;
+  }
+
+  .framed {
+    padding: 0.85rem 0.95rem 0.95rem;
+    border: 1px solid rgba(243, 239, 230, 0.16);
+    background: rgba(244, 239, 230, 0.045);
+  }
+</style>

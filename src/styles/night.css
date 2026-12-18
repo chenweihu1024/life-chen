@@ -76,7 +76,7 @@ a:hover {
   margin: -1.35rem calc(clamp(1.25rem, 4vw, 4.25rem) * -1) 0;
   padding: 0.85rem clamp(1.25rem, 4vw, 4.25rem) 0.75rem;
   border-bottom: 1px solid var(--line);
-  background: rgba(7, 11, 20, 0.78);
+  background: rgba(7, 11, 20, 0.62);
   backdrop-filter: saturate(120%) blur(12px);
 }
 
@@ -266,6 +266,10 @@ a:hover {
   text-shadow: 0 0 18px color-mix(in srgb, rgba(245, 185, 113, 0.35) calc((1 - var(--dawn)) * 100%), transparent);
 }
 
+.tagline .en .word-dawn {
+  font-style: italic;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -434,13 +438,49 @@ a:hover {
   margin: 0 0 1rem;
 }
 
+.prose pre {
+  margin: 1.35rem 0 1.6rem;
+  padding: 1.05rem 1.15rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: rgba(244, 239, 230, 0.045);
+  color: #e4ddd2;
+  font-family: "SF Mono", ui-monospace, monospace;
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.prose code {
+  font-family: "SF Mono", ui-monospace, monospace;
+  font-size: 0.92em;
+}
+
+.prose p code {
+  padding: 0.05em 0.32em;
+  background: rgba(244, 239, 230, 0.06);
+}
+
 .prose a {
   color: color-mix(in srgb, #9eb4c8 calc((1 - var(--dawn)) * 100%), #8a3e16);
 }
 
 .about-page {
-  max-width: 40rem;
-  padding: 11vh 0 4rem;
+  width: min(40rem, calc(80vw - clamp(1.25rem, 4vw, 4.25rem)));
+  margin-left: calc(20vw - clamp(1.25rem, 4vw, 4.25rem));
+  padding: 5.25rem 0 4rem;
+  text-align: left;
+}
+
+.about-heading {
+  margin: 0 0 2.2rem;
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 4vw, 3.1rem);
+  font-synthesis: none;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.15;
+  text-align: left;
 }
 
 .about-page .eyebrow {
@@ -496,7 +536,24 @@ a:hover {
 }
 
 .about-copy .parallel li {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.55rem;
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Songti SC", serif;
+  font-size: 1.12rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.about-copy .parallel li:nth-child(2) {
+  padding-left: 1.15rem;
+}
+
+.about-copy .parallel li:nth-child(3) {
+  padding-left: 2.3rem;
+}
+
+.about-copy .parallel li:nth-child(4) {
+  padding-left: 3.45rem;
 }
 
 .about-copy .closing {

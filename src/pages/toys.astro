@@ -1,9 +1,647 @@
 ---
 import Base from "../layouts/Base.astro";
+import { convertNote } from "../lib/to-pdf";
 ---
 
 <Base title="小玩意">
-  <header class="page-head">
-    <h1 class="page-title">小玩意</h1>
-  </header>
+  <div class="toys" data-tools>
+    <section class="shelf" aria-labelledby="tools-title">
+      <p class="kicker">小玩意 · TOOLS</p>
+      <h2 id="tools-title" class="heading">
+        <svg class="wrench" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
+          ></path>
+        </svg>
+        <span>工具</span>
+      </h2>
+
+      <ol class="list">
+        <li class="row">
+          <button type="button" class="row-link" data-open-qr>
+            <span class="index">01</span>
+            <span class="copy">
+              <span class="label">QR CODE</span>
+              <span class="name">二维码生成</span>
+            </span>
+            <span class="jump">打开 →</span>
+          </button>
+        </li>
+        <li class="row">
+          <button type="button" class="row-link" data-open-pdf>
+            <span class="index">02</span>
+            <span class="copy">
+              <span class="label">TO PDF</span>
+              <span class="name">转成 PDF</span>
+            </span>
+            <span class="jump">打开 →</span>
+          </button>
+        </li>
+      </ol>
+    </section>
+
+    <dialog class="panel" data-qr-dialog aria-labelledby="qr-title">
+      <div class="frame">
+        <header class="panel-top">
+          <div>
+            <p class="panel-kicker">QR CODE</p>
+            <h2 id="qr-title">二维码生成</h2>
+          </div>
+          <button type="button" class="close" data-close-qr aria-label="关闭">×</button>
+        </header>
+        <div class="split">
+          <label class="field">
+            <span>LINK</span>
+            <textarea data-qr-input rows="6" placeholder="https://" spellcheck="false"></textarea>
+          </label>
+          <div class="plate">
+            <canvas data-qr-canvas width="220" height="220" hidden></canvas>
+            <p data-qr-empty>等待一段链接</p>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="panel pdf-panel" data-pdf-dialog aria-labelledby="pdf-title">
+      <div class="frame">
+        <header class="panel-top">
+          <div>
+            <p class="panel-kicker">TO PDF</p>
+            <h2 id="pdf-title">转成 PDF</h2>
+          </div>
+          <button type="button" class="close" data-close-pdf aria-label="关闭">×</button>
+        </header>
+        <div class="split pdf-split">
+          <div class="field">
+            <span>FILE</span>
+            <label class="drop" data-pdf-drop>
+              <input data-pdf-input type="file" />
+              <strong>把文件拖到这里，或点此选择</strong>
+              <small>{convertNote}</small>
+              <em data-pdf-name></em>
+            </label>
+          </div>
+          <div class="preview">
+            <iframe data-pdf-frame title="PDF 预览" hidden></iframe>
+            <p data-pdf-status>等待一个文件</p>
+            <a data-pdf-download hidden download="converted.pdf">下载 PDF</a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </div>
 </Base>
+
+<script>
+  import QRCode from "qrcode";
+  import { ConvertError, fileToPdf } from "../lib/to-pdf";
+
+  function mountTools() {
+    const root = document.querySelector<HTMLElement>("[data-tools]");
+    if (!root || root.dataset.bound === "1") return;
+    root.dataset.bound = "1";
+
+    const dialog = root.querySelector<HTMLDialogElement>("[data-qr-dialog]");
+    const open = root.querySelector<HTMLButtonElement>("[data-open-qr]");
+    const close = root.querySelector<HTMLButtonElement>("[data-close-qr]");
+    const input = root.querySelector<HTMLTextAreaElement>("[data-qr-input]");
+    const canvas = root.querySelector<HTMLCanvasElement>("[data-qr-canvas]");
+    const empty = root.querySelector<HTMLElement>("[data-qr-empty]");
+    if (!dialog || !open || !close || !input || !canvas || !empty) return;
+
+    let timer = 0;
+
+    const paint = async () => {
+      const value = input.value.trim();
+      if (!value) {
+        canvas.hidden = true;
+        empty.hidden = false;
+        empty.textContent = "等待一段链接";
+        return;
+      }
+      try {
+        await QRCode.toCanvas(canvas, value, {
+          errorCorrectionLevel: "M",
+          margin: 1,
+          width: 220,
+          color: { dark: "#1a140f", light: "#f4efe6" },
+        });
+        canvas.hidden = false;
+        empty.hidden = true;
+      } catch {
+        canvas.hidden = true;
+        empty.hidden = false;
+        empty.textContent = "这段内容太长，二维码放不下";
+      }
+    };
+
+    open.addEventListener("click", () => {
+      dialog.showModal();
+      input.focus();
+      void paint();
+    });
+
+    close.addEventListener("click", () => dialog.close());
+
+    input.addEventListener("input", () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        void paint();
+      }, 40);
+    });
+
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener("close", () => open.focus());
+
+    const pdfDialog = root.querySelector<HTMLDialogElement>("[data-pdf-dialog]");
+    const pdfOpen = root.querySelector<HTMLButtonElement>("[data-open-pdf]");
+    const pdfClose = root.querySelector<HTMLButtonElement>("[data-close-pdf]");
+    const pdfInput = root.querySelector<HTMLInputElement>("[data-pdf-input]");
+    const pdfDrop = root.querySelector<HTMLElement>("[data-pdf-drop]");
+    const pdfName = root.querySelector<HTMLElement>("[data-pdf-name]");
+    const pdfFrame = root.querySelector<HTMLIFrameElement>("[data-pdf-frame]");
+    const pdfStatus = root.querySelector<HTMLElement>("[data-pdf-status]");
+    const pdfDownload = root.querySelector<HTMLAnchorElement>("[data-pdf-download]");
+    if (!pdfDialog || !pdfOpen || !pdfClose || !pdfInput || !pdfDrop || !pdfName || !pdfFrame || !pdfStatus || !pdfDownload) return;
+
+    let pdfUrl = "";
+
+    const clearPdf = () => {
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+      pdfUrl = "";
+      pdfFrame.hidden = true;
+      pdfFrame.removeAttribute("src");
+      pdfDownload.hidden = true;
+      pdfDownload.removeAttribute("href");
+    };
+
+    const showPdf = (bytes: Uint8Array, filename: string, note: string) => {
+      clearPdf();
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      pdfUrl = URL.createObjectURL(blob);
+      pdfFrame.src = pdfUrl;
+      pdfFrame.hidden = false;
+      pdfDownload.href = pdfUrl;
+      pdfDownload.download = filename;
+      pdfDownload.hidden = false;
+      pdfStatus.hidden = !note;
+      pdfStatus.textContent = note;
+    };
+
+    const failPdf = (message: string) => {
+      clearPdf();
+      pdfStatus.hidden = false;
+      pdfStatus.textContent = message;
+    };
+
+    const takeFile = async (file: File | undefined) => {
+      if (!file) return;
+      pdfName.textContent = file.name;
+      pdfStatus.hidden = false;
+      pdfStatus.textContent = "正在转…";
+      pdfFrame.hidden = true;
+      pdfDownload.hidden = true;
+      try {
+        const { bytes, note } = await fileToPdf(file);
+        const base = file.name.replace(/\.[^.]+$/, "") || "converted";
+        showPdf(bytes, `${base}.pdf`, note);
+      } catch (error) {
+        failPdf(error instanceof ConvertError ? error.message : "这份文件转不了 PDF。");
+      }
+    };
+
+    pdfOpen.addEventListener("click", () => {
+      pdfDialog.showModal();
+    });
+    pdfClose.addEventListener("click", () => pdfDialog.close());
+    pdfDialog.addEventListener("click", (event) => {
+      if (event.target === pdfDialog) pdfDialog.close();
+    });
+    pdfDialog.addEventListener("close", () => {
+      clearPdf();
+      pdfInput.value = "";
+      pdfName.textContent = "";
+      pdfStatus.hidden = false;
+      pdfStatus.textContent = "等待一个文件";
+      pdfOpen.focus();
+    });
+    pdfInput.addEventListener("change", () => {
+      void takeFile(pdfInput.files?.[0]);
+    });
+    pdfDrop.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      pdfDrop.classList.add("over");
+    });
+    pdfDrop.addEventListener("dragleave", () => pdfDrop.classList.remove("over"));
+    pdfDrop.addEventListener("drop", (event) => {
+      event.preventDefault();
+      pdfDrop.classList.remove("over");
+      void takeFile(event.dataTransfer?.files?.[0]);
+    });
+  }
+
+  document.addEventListener("astro:page-load", mountTools);
+  mountTools();
+</script>
+
+<style>
+  .shelf {
+    width: min(70rem, 100%);
+    margin-top: 5.25rem;
+    margin-inline: auto;
+    padding-bottom: 6rem;
+  }
+
+  .kicker {
+    margin: 0 0 1.15rem;
+    color: #c4a36a;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    color: #e6dfd4;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: clamp(2.7rem, 5.4vw, 4.15rem);
+    font-synthesis: none;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    line-height: 1.05;
+  }
+
+  .wrench {
+    width: 1.35rem;
+    height: 1.35rem;
+    color: #c4a36a;
+    flex: none;
+  }
+
+  .list {
+    margin: 3.2rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .row {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .row-link {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+    gap: 1.35rem;
+    align-items: center;
+    width: 100%;
+    padding: 1.15rem 0 1.25rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .row-link:hover {
+    color: inherit;
+  }
+
+  .index {
+    color: var(--faint);
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+
+  .copy {
+    display: block;
+    min-width: 0;
+  }
+
+  .label {
+    display: block;
+    margin: 0;
+    color: #c4a36a;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    line-height: 1.3;
+  }
+
+  .name {
+    display: block;
+    margin: 0.28rem 0 0;
+    color: #e6dfd4;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 1.32rem;
+    font-synthesis: none;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+  }
+
+  .row-link:hover .name,
+  .row-link:hover .jump {
+    color: #e2c48a;
+  }
+
+  .jump {
+    color: var(--faint);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.86rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .panel {
+    width: min(48rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    padding: 0;
+    border: 1px solid rgba(196, 163, 106, 0.42);
+    background: #0c1018;
+    color: #e6dfd4;
+    box-shadow:
+      0 28px 80px rgba(0, 0, 0, 0.55),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+
+  .panel::backdrop {
+    background: rgba(4, 6, 12, 0.72);
+    backdrop-filter: blur(8px);
+  }
+
+  .frame {
+    position: relative;
+    padding: 1.35rem 1.4rem 1.5rem;
+  }
+
+  .frame::before,
+  .frame::after {
+    position: absolute;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 1px solid #c4a36a;
+    content: "";
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  .frame::before {
+    top: 0.45rem;
+    left: 0.45rem;
+    border-right: 0;
+    border-bottom: 0;
+  }
+
+  .frame::after {
+    right: 0.45rem;
+    bottom: 0.45rem;
+    border-top: 0;
+    border-left: 0;
+  }
+
+  .panel-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .panel-kicker {
+    margin: 0 0 0.35rem;
+    color: #c4a36a;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+  }
+
+  .panel-top h2 {
+    margin: 0;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 1.45rem;
+    font-synthesis: none;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  .close {
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .close:hover {
+    border-color: rgba(196, 163, 106, 0.55);
+    color: #e2c48a;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15.5rem;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+
+  .field span {
+    color: #c4a36a;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 12.5rem;
+    margin: 0;
+    padding: 0.85rem 0.9rem;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    color: #e6dfd4;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    resize: vertical;
+  }
+
+  textarea:focus {
+    border-color: rgba(196, 163, 106, 0.65);
+    outline: none;
+  }
+
+  .plate {
+    display: grid;
+    min-height: 15.5rem;
+    place-items: center;
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(rgba(196, 163, 106, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(196, 163, 106, 0.16) 1px, transparent 1px),
+      #10151e;
+    background-size: 14px 14px, 14px 14px, auto;
+  }
+
+  canvas {
+    width: 13.2rem;
+    height: 13.2rem;
+    background: #f4efe6;
+  }
+
+  .plate p {
+    margin: 0;
+    padding: 0 1rem;
+    color: var(--faint);
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  .pdf-panel {
+    width: min(64rem, calc(100vw - 2rem));
+  }
+
+  .pdf-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+
+  .drop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.7rem;
+    min-height: 16rem;
+    padding: 1.1rem 1rem;
+    border: 1px dashed rgba(196, 163, 106, 0.55);
+    background: rgba(255, 255, 255, 0.03);
+    cursor: pointer;
+  }
+
+  .drop.over {
+    border-color: #e2c48a;
+    background: rgba(196, 163, 106, 0.08);
+  }
+
+  .drop input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .drop strong {
+    color: #e6dfd4;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 1.05rem;
+    font-weight: 400;
+  }
+
+  .drop small,
+  .drop em {
+    color: var(--muted);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.86rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  .drop em:empty {
+    display: none;
+  }
+
+  .preview {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 16rem;
+    min-width: 0;
+  }
+
+  .preview iframe {
+    flex: 1;
+    width: 100%;
+    min-height: 16rem;
+    border: 1px solid var(--line);
+    background: #f7f4ee;
+  }
+
+  .preview p {
+    margin: 0;
+    color: var(--faint);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  .preview a {
+    align-self: flex-start;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid rgba(196, 163, 106, 0.55);
+    color: #e2c48a;
+    font-size: 0.86rem;
+    text-decoration: none;
+  }
+
+  .preview a:hover {
+    border-color: #e2c48a;
+    color: #f4efe6;
+  }
+
+  @media (max-width: 800px) {
+    .shelf {
+      margin-top: 4rem;
+    }
+
+    .row-link {
+      grid-template-columns: 2.4rem minmax(0, 1fr);
+      gap: 0.75rem 1rem;
+    }
+
+    .jump {
+      grid-column: 2;
+    }
+
+    .split,
+    .pdf-split {
+      grid-template-columns: 1fr;
+    }
+
+    textarea,
+    .plate {
+      min-height: 10rem;
+    }
+  }
+</style>

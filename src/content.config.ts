@@ -19,4 +19,9 @@ const notes = defineCollection({
   ...entry,
 });
 
-export const collections = { records, notes };
+const pits = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/pits" }),
+  ...entry,
+});
+
+export const collections = { records, notes, pits };

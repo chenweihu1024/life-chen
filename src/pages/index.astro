@@ -1,14 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
+import HomeSections from "../components/HomeSections.astro";
 import { site } from "../site";
 import { withBase } from "../lib/paths";
-
-const modules = [
-  { href: "/notes/", label: "随记" },
-  { href: "/thoughts/", label: "思考" },
-  { href: "/toys/", label: "工具" },
-  { href: "/about/", label: "关于" },
-];
 ---
 
 <Base>
@@ -16,7 +10,7 @@ const modules = [
     <h1>{site.name}</h1>
     <p class="tagline">
       <span class="zh">眼前的<strong class="word-night">黑夜</strong>是通往<strong class="word-dawn">黎明</strong>的必经之路。</span>
-      <span class="en" lang="en">{site.tagline.en}</span>
+      <span class="en" lang="en">The night before you is the only road to <strong class="word-dawn">dawn</strong>.</span>
     </p>
     <div class="actions">
       <a class="primary" href={withBase("/notes/")}>随记 →</a>
@@ -24,15 +18,5 @@ const modules = [
     </div>
   </section>
 
-  <div class="modules">
-    {
-      modules.map((item) => (
-        <section class="block">
-          <h2>
-            <a href={withBase(item.href)}>{item.label}</a>
-          </h2>
-        </section>
-      ))
-    }
-  </div>
+  <HomeSections />
 </Base>

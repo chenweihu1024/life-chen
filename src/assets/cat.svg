@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" role="img" aria-labelledby="cat-title">
+  <title id="cat-title">金吉拉猫</title>
+  <defs>
+    <radialGradient id="fur" cx="42%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#fff4e4"></stop>
+      <stop offset="48%" stop-color="#f3ddb8"></stop>
+      <stop offset="100%" stop-color="#e2c08a"></stop>
+    </radialGradient>
+    <radialGradient id="face" cx="40%" cy="36%" r="70%">
+      <stop offset="0%" stop-color="#fff7ec"></stop>
+      <stop offset="55%" stop-color="#f6e2c4"></stop>
+      <stop offset="100%" stop-color="#e4c496"></stop>
+    </radialGradient>
+    <linearGradient id="tail" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#f6e4c8"></stop>
+      <stop offset="70%" stop-color="#e7c896"></stop>
+      <stop offset="100%" stop-color="#b88a58"></stop>
+    </linearGradient>
+    <linearGradient id="leg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f4e0c4"></stop>
+      <stop offset="100%" stop-color="#ddb888"></stop>
+    </linearGradient>
+  </defs>
+  <style>
+    .gait {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: bob 0.95s ease-in-out infinite;
+    }
+    .leg {
+      transform-box: fill-box;
+      transform-origin: 50% 0%;
+      animation: step 0.95s ease-in-out infinite;
+    }
+    .leg.b {
+      animation-delay: -0.475s;
+    }
+    .tail {
+      transform-box: fill-box;
+      transform-origin: 92% 78%;
+      animation: sway 0.95s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%,
+      100% {
+        transform: translateY(1px);
+      }
+      50% {
+        transform: translateY(-2.5px);
+      }
+    }
+    @keyframes step {
+      0%,
+      100% {
+        transform: rotate(20deg);
+      }
+      50% {
+        transform: rotate(-22deg);
+      }
+    }
+    @keyframes sway {
+      0%,
+      100% {
+        transform: rotate(7deg);
+      }
+      50% {
+        transform: rotate(-9deg);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .gait,
+      .leg,
+      .tail {
+        animation: none;
+      }
+    }
+  </style>
+  <g id="cat" class="gait">
+    <ellipse cx="176" cy="186" rx="78" ry="8" fill="#070b14" opacity="0.32"></ellipse>
+
+    <g class="tail">
+      <path d="M148 138c-36 10-78-6-90-36-10-24 8-46 28-40 18 6 22 28 12 46-16 8-8 28 18 32 16 4 24 2 32-2z" fill="url(#tail)"></path>
+      <path d="M78 68c-6-8-2-16 6-16 4 8 2 14-6 16z" fill="#b88958"></path>
+    </g>
+
+    <g class="leg b" fill="#e6cfae">
+      <path d="M146 142c-2 16-8 28-2 36h16c2-10 0-22 2-36-6 4-12 4-16 0z"></path>
+      <ellipse cx="152" cy="180" rx="11" ry="5"></ellipse>
+    </g>
+    <g class="leg a" fill="#ead4b4">
+      <path d="M196 146c-2 14-6 24-1 32h14c2-8 0-18 2-32-5 3-11 3-15 0z"></path>
+      <ellipse cx="202" cy="180" rx="10" ry="4.5"></ellipse>
+    </g>
+
+    <g id="body" fill="url(#fur)">
+      <ellipse cx="172" cy="128" rx="78" ry="42"></ellipse>
+      <ellipse cx="198" cy="142" rx="32" ry="18" fill="#f8e6cc"></ellipse>
+    </g>
+
+    <g class="leg a" fill="url(#leg)">
+      <path d="M164 148c-3 16-10 30-3 38h18c3-10 0-24 3-38-7 5-14 5-18 0z"></path>
+      <ellipse cx="172" cy="188" rx="13" ry="5.5" fill="#e2c094"></ellipse>
+    </g>
+    <g class="leg b" fill="url(#leg)">
+      <path d="M214 150c-3 16-9 28-2 36h18c3-10 0-22 3-36-7 5-14 5-19 0z"></path>
+      <ellipse cx="223" cy="188" rx="13" ry="5.5" fill="#e2c094"></ellipse>
+    </g>
+
+    <g id="head">
+      <ellipse cx="214" cy="124" rx="18" ry="15" fill="#f7e4c8"></ellipse>
+      <circle cx="248" cy="112" r="36" fill="url(#face)"></circle>
+      <circle cx="270" cy="124" r="14" fill="#fff6ea"></circle>
+      <path d="M224 94l-10-28 26 18z" fill="#f0d2aa"></path>
+      <path d="M220 78l-4-10 14 8z" fill="#c49a68"></path>
+      <path d="M218 82l-2-8 8 6z" fill="#e7b8b0"></path>
+      <path d="M248 88l4-30 24 20z" fill="#e7c496"></path>
+      <path d="M256 70l2-10 12 10z" fill="#b88958"></path>
+      <path d="M258 76l0-6 6 6z" fill="#e8b8ae"></path>
+      <ellipse cx="262" cy="112" rx="7" ry="8" fill="#f7f3ea"></ellipse>
+      <ellipse cx="263" cy="113" rx="4.2" ry="5" fill="#6e8a52"></ellipse>
+      <ellipse cx="263" cy="114" rx="2.2" ry="2.8" fill="#24301c"></ellipse>
+      <circle cx="265" cy="111" r="1.3" fill="#fff"></circle>
+      <path d="M254 104c6-4 12-3 14 1" stroke="#8a6848" stroke-width="1.2" stroke-linecap="round" fill="none"></path>
+      <ellipse cx="278" cy="122" rx="5" ry="3.4" fill="#e7a898"></ellipse>
+      <path d="M274 126c4 4 8 3 10-1" stroke="#d08980" stroke-width="1.2" stroke-linecap="round" fill="none"></path>
+      <path d="M284 116h22M282 122h24M284 128h20" stroke="#fffaf4" stroke-width="1" stroke-linecap="round"></path>
+      <path d="M248 118h-16M250 124h-18M248 130h-14" stroke="#f8efe4" stroke-width="1" stroke-linecap="round"></path>
+    </g>
+  </g>
+</svg>

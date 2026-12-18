@@ -10,6 +10,7 @@ export const site = {
     { href: "/notes/", label: "随记", en: "NOTES" },
     { href: "/thoughts/", label: "思考", en: "THOUGHTS" },
     { href: "/sediment/", label: "沉淀", en: "DEPTH" },
+    { href: "/pits/", label: "小泥坑", en: "PITS" },
     { href: "/toys/", label: "小玩意", en: "TOYS" },
     { href: "/about/", label: "关于", en: "ABOUT" },
   ],

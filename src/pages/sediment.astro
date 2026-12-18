@@ -1,9 +1,222 @@
 ---
 import Base from "../layouts/Base.astro";
+import { withBase } from "../lib/paths";
+
+const repo = "https://github.com/chenweihu1024/chen-ai-skill";
+
+const skills = [
+  {
+    slug: "keep-real",
+    summary: "把一篇文章里的大观点按权威材料重新看一遍。",
+  },
+  {
+    slug: "keyboard-weather",
+    summary: "给仓库出一份键盘天气预报，指出哪段改动来回太密。",
+  },
+];
 ---
 
 <Base title="沉淀">
-  <header class="page-head">
-    <h1 class="page-title">沉淀</h1>
-  </header>
+  <div class="sediment">
+    <section class="shelf" aria-labelledby="skill-shelf-title">
+      <p class="kicker">沉淀 · SKILLS</p>
+      <div class="band">
+        <h2 id="skill-shelf-title" class="heading">
+          <a href={repo}>技能</a>
+        </h2>
+        <p class="lead">
+          一些可能帮助 <span class="word">agent</span> 长脑子的 <span class="word">skill</span>，一些奇思妙想的小脑洞，欢迎品尝
+        </p>
+      </div>
+
+      <ol class="list">
+        {
+          skills.map((skill, index) => (
+            <li class="row">
+              <a class="row-link" href={withBase(`/sediment/${skill.slug}/`)}>
+                <span class="index">{String(index + 1).padStart(2, "0")}</span>
+                <div class="copy">
+                  <p class="label">{skill.slug}</p>
+                  <h3 class="name">{skill.slug}</h3>
+                  <p class="summary">{skill.summary}</p>
+                </div>
+                <span class="jump">了解 →</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </div>
 </Base>
+
+<style>
+  .shelf {
+    width: min(70rem, 100%);
+    margin-top: 5.25rem;
+    margin-inline: auto;
+    padding-bottom: 6rem;
+  }
+
+  .kicker {
+    margin: 0 0 1.15rem;
+    color: #c4a36a;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .band {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 4.5rem;
+  }
+
+  .heading {
+    margin: 0;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: clamp(2.7rem, 5.4vw, 4.15rem);
+    font-synthesis: none;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    line-height: 1.05;
+  }
+
+  .heading a {
+    color: #e6dfd4;
+    text-decoration: none;
+  }
+
+  .heading a:hover {
+    color: #e2c48a;
+  }
+
+  .lead {
+    max-width: 17.5rem;
+    margin: 0 0 0.35rem;
+    color: var(--muted);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.98rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.75;
+  }
+
+  .word {
+    color: color-mix(in srgb, #b7a48c calc((1 - var(--dawn)) * 100%), #2a1b12);
+    font-weight: 650;
+  }
+
+  .list {
+    margin: 3.2rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .row {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .row-link {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+    gap: 1.35rem;
+    align-items: center;
+    padding: 1.15rem 0 1.25rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .row-link:hover {
+    color: inherit;
+  }
+
+  .index {
+    color: var(--faint);
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+
+  .label {
+    margin: 0;
+    color: #c4a36a;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .name {
+    margin: 0.28rem 0 0.3rem;
+    color: #e6dfd4;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 1.32rem;
+    font-synthesis: none;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+  }
+
+  .row-link:hover .name {
+    color: #e2c48a;
+  }
+
+  .summary {
+    max-width: 40rem;
+    margin: 0;
+    color: var(--muted);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.65;
+  }
+
+  .jump {
+    color: var(--faint);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.86rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .row-link:hover .jump {
+    color: #e2c48a;
+  }
+
+  @media (max-width: 800px) {
+    .shelf {
+      margin-top: 4rem;
+    }
+
+    .band {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.35rem;
+    }
+
+    .lead {
+      max-width: 22rem;
+      margin: 0;
+    }
+
+    .row-link {
+      grid-template-columns: 2.4rem minmax(0, 1fr);
+      gap: 0.75rem 1rem;
+    }
+
+    .jump {
+      grid-column: 2;
+    }
+  }
+</style>

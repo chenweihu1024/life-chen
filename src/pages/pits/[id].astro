@@ -1,0 +1,152 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { formatDate } from "../../lib/entries";
+import { withBase } from "../../lib/paths";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("pits");
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((heading) => heading.depth === 2);
+---
+
+<Base title={entry.data.title} description={entry.data.summary}>
+  <div class:list={["reading", { "has-toc": toc.length > 0 }]}>
+    <a class="back" href={withBase("/pits/")}>← 返回小泥坑</a>
+    {
+      toc.length > 0 && (
+        <nav class="toc" aria-label="段落">
+          {toc.map((heading) => (
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          ))}
+        </nav>
+      )
+    }
+    <article class="article pit">
+      <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
+      <h1>{entry.data.title}</h1>
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .reading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-self: center;
+    width: min(40rem, 100%);
+    margin-top: calc(12vh + 1.75rem);
+  }
+
+  .reading.has-toc {
+    width: min(54rem, 100%);
+    grid-template-columns: 10.5rem minmax(0, 40rem);
+    column-gap: 2.4rem;
+  }
+
+  .back {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    color: var(--faint);
+    font-size: 0.86rem;
+    text-decoration: none;
+  }
+
+  .reading.has-toc .back,
+  .reading.has-toc .pit {
+    grid-column: 2;
+  }
+
+  .back:hover {
+    color: #e2c48a;
+  }
+
+  .toc {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    position: sticky;
+    top: 5.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    margin-top: 3.6rem;
+  }
+
+  .toc a {
+    color: var(--faint);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: #e2c48a;
+  }
+
+  .pit {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 3.6rem;
+  }
+
+  .pit h1 {
+    margin: 0.45rem 0 1.35rem;
+    max-width: none;
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    line-height: 1.35;
+  }
+
+  .pit :global(h2) {
+    margin: 2.1rem 0 0.85rem;
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.4;
+    scroll-margin-top: 5.5rem;
+  }
+
+  .pit :global(img),
+  .pit :global(video) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.15rem 0 1.4rem;
+  }
+
+  @media (max-width: 720px) {
+    .reading,
+    .reading.has-toc {
+      width: 100%;
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: calc(8vh + 1.25rem);
+    }
+
+    .reading.has-toc .back,
+    .reading.has-toc .pit,
+    .toc {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .toc {
+      position: static;
+      margin-top: 2.25rem;
+    }
+
+    .pit {
+      margin-top: 3rem;
+    }
+  }
+</style>

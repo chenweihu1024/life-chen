@@ -1,0 +1,195 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { withBase } from "../../lib/paths";
+
+const entries = (await getCollection("pits")).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<Base title="小泥坑">
+  <div class="pits">
+    <section class="shelf" aria-labelledby="step-title">
+      <p class="kicker">小泥坑 · PITS</p>
+      <div class="band">
+        <h2 id="step-title" class="heading">
+          <span class="foot-wrap">
+            <svg class="foot" viewBox="0 0 40 56" fill="none" aria-hidden="true">
+              <ellipse cx="20" cy="34" rx="10" ry="16" stroke="currentColor" stroke-width="1.6"></ellipse>
+              <circle cx="8.2" cy="14.5" r="2.2" stroke="currentColor" stroke-width="1.6"></circle>
+              <circle cx="14.6" cy="8.6" r="2.55" stroke="currentColor" stroke-width="1.6"></circle>
+              <circle cx="21.6" cy="6.4" r="2.75" stroke="currentColor" stroke-width="1.6"></circle>
+              <circle cx="28.2" cy="10.2" r="2.35" stroke="currentColor" stroke-width="1.6"></circle>
+              <circle cx="32.6" cy="16.6" r="1.85" stroke="currentColor" stroke-width="1.6"></circle>
+            </svg>
+          </span>
+          <span>踩一踩</span>
+        </h2>
+        <p class="lead">A light step.</p>
+      </div>
+
+      <ol class="list">
+        {
+          entries.map((entry, index) => (
+            <li class="row">
+              <a class="row-link" href={withBase(`/pits/${entry.id}/`)}>
+                <span class="index">{String(index + 1).padStart(2, "0")}</span>
+                <h3 class="name">{entry.data.title}</h3>
+                <span class="jump">了解 →</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .shelf {
+    width: min(70rem, 100%);
+    margin-top: 5.25rem;
+    margin-inline: auto;
+    padding-bottom: 6rem;
+  }
+
+  .kicker {
+    margin: 0 0 1.15rem;
+    color: #c4a36a;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .band {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 4.5rem;
+  }
+
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0;
+    color: #e6dfd4;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: clamp(2.25rem, 4.5vw, 3.45rem);
+    font-synthesis: none;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    line-height: 1.05;
+  }
+
+  .foot-wrap {
+    display: flex;
+    flex: none;
+    align-items: center;
+    align-self: center;
+    height: 1.6rem;
+  }
+
+  .foot {
+    width: 1.15rem;
+    height: 1.6rem;
+    color: #e2c48a;
+  }
+
+  .lead {
+    max-width: 17.5rem;
+    margin: 0 0 0.35rem;
+    color: var(--muted);
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Songti SC", serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.6;
+  }
+
+  .list {
+    margin: 3.2rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .row {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .row-link {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+    gap: 1.35rem;
+    align-items: center;
+    padding: 1.15rem 0 1.25rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .index {
+    color: var(--faint);
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+
+  .name {
+    margin: 0;
+    color: #e6dfd4;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 1.32rem;
+    font-synthesis: none;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+  }
+
+  .row-link:hover .name,
+  .row-link:hover .jump {
+    color: #e2c48a;
+  }
+
+  .jump {
+    color: var(--faint);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.86rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 800px) {
+    .shelf {
+      margin-top: 4rem;
+    }
+
+    .band {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.35rem;
+    }
+
+    .lead {
+      max-width: 22rem;
+      margin: 0;
+    }
+
+    .row-link {
+      grid-template-columns: 2.4rem minmax(0, 1fr);
+      gap: 0.75rem 1rem;
+    }
+
+    .jump {
+      grid-column: 2;
+    }
+  }
+</style>

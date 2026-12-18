@@ -1,14 +1,202 @@
 ---
 import Base from "../../layouts/Base.astro";
 import EntryList from "../../components/EntryList.astro";
+import AlongSlip from "../../components/AlongSlip.astro";
 import { listEntries } from "../../lib/entries";
+import { withBase } from "../../lib/paths";
+import { alongLanes, type AlongLane } from "../../data/along";
 
 const entries = await listEntries("notes");
+const [ai, theirs] = alongLanes;
+
+function href(lane: AlongLane) {
+  return withBase(`/notes/along/${lane.id}/`);
+}
 ---
 
 <Base title="随记">
-  <header class="page-head">
-    <h1 class="page-title">随记</h1>
-  </header>
-  {entries.length > 0 && <EntryList kind="notes" entries={entries} empty="" />}
+  <div class="notes">
+    <section class="wind" aria-labelledby="wind-title">
+      <h2 id="wind-title">沿途风声</h2>
+      <p class="en">ALONG THE WAY</p>
+
+      <div class="grid">
+        <section class="lane">
+          <header class="lane-head">
+            <h3>{ai.title}</h3>
+            <a href={href(ai)}>趴上去听听 <span aria-hidden="true">→</span></a>
+          </header>
+          <div class="marquee">
+            <div class="track">
+              <div class="set">
+                {ai.items.map((slip) => <AlongSlip slip={slip} framed />)}
+              </div>
+              <div class="set clone" aria-hidden="true" inert>
+                {ai.items.map((slip) => <AlongSlip slip={slip} framed />)}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="lane lane-theirs">
+          <header class="lane-head">
+            <h3>{theirs.title}</h3>
+            <a href={href(theirs)}>趴上去听听 <span aria-hidden="true">→</span></a>
+          </header>
+          <div class="marquee">
+            <div class="track">
+              <div class="set">
+                {theirs.items.map((slip) => <AlongSlip slip={slip} framed />)}
+              </div>
+              <div class="set clone" aria-hidden="true" inert>
+                {theirs.items.map((slip) => <AlongSlip slip={slip} framed />)}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    {entries.length > 0 && <EntryList kind="notes" entries={entries} empty="" />}
+  </div>
 </Base>
+
+<style>
+  .wind {
+    margin-top: 5.25rem;
+    padding-bottom: 4rem;
+  }
+
+  .wind h2 {
+    margin: 0;
+    color: #e6dfd4;
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 4vw, 3.1rem);
+    font-synthesis: none;
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .en {
+    margin: 0.55rem 0 0;
+    color: #c4a36a;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(4rem, 6vw, 7rem);
+    row-gap: 4.5rem;
+    margin-top: 2.4rem;
+  }
+
+  .lane-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+    padding: 0.62rem 0.95rem 0.62rem 1.05rem;
+    border: 1px solid rgba(196, 163, 106, 0.32);
+    background:
+      linear-gradient(rgba(196, 163, 106, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(196, 163, 106, 0.1) 1px, transparent 1px),
+      rgba(244, 239, 230, 0.05);
+    background-size: 11px 11px, 11px 11px, auto;
+  }
+
+  .lane-head::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    background: #c4a36a;
+    content: "";
+  }
+
+  .lane-head h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-synthesis: none;
+    font-weight: 400;
+  }
+
+  .lane-head a {
+    color: var(--faint);
+    font-size: 0.86rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .lane-head a:hover {
+    color: #e2c48a;
+  }
+
+  .marquee {
+    height: 78rem;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 0.7rem, #000 100%);
+  }
+
+  .track,
+  .set {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .set {
+    gap: 0.75rem;
+  }
+
+  .track {
+    animation: along-rise 72s linear infinite;
+  }
+
+  .lane-theirs .track {
+    animation-duration: 48s;
+  }
+
+  .lane:hover .track {
+    animation-play-state: paused;
+  }
+
+  @keyframes along-rise {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      height: auto;
+      overflow: visible;
+      mask-image: none;
+    }
+
+    .track {
+      animation: none;
+    }
+
+    .clone {
+      display: none;
+    }
+  }
+
+  @media (max-width: 800px) {
+    .grid {
+      grid-template-columns: 1fr;
+      row-gap: 3.25rem;
+    }
+
+  }
+</style>
