@@ -6,8 +6,7 @@ function sourceUrl() {
 }
 
 function startAmbience() {
-  const button = document.querySelector<HTMLButtonElement>("[data-ambience]");
-  if (!button) return;
+  if (!document.querySelector("[data-ambience]")) return;
 
   const audio = new Audio(sourceUrl());
   audio.loop = true;
@@ -19,8 +18,10 @@ function startAmbience() {
   let armed = false;
 
   const paint = () => {
-    button.setAttribute("aria-pressed", String(playing));
-    button.setAttribute("aria-label", playing ? "暂停背景音乐" : "播放背景音乐");
+    document.querySelectorAll<HTMLButtonElement>("[data-ambience]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(playing));
+      button.setAttribute("aria-label", playing ? "暂停背景音乐" : "播放背景音乐");
+    });
   };
 
   const muted = () => sessionStorage.getItem(storageKey) === "muted";
@@ -62,7 +63,12 @@ function startAmbience() {
     window.addEventListener("keydown", once);
   };
 
-  button.addEventListener("click", () => {
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLButtonElement>("[data-ambience]");
+    if (!button) return;
+
     if (playing) {
       stop(true);
       return;
@@ -75,6 +81,7 @@ function startAmbience() {
     if (!audio.loop) stop(false);
   });
 
+  document.addEventListener("astro:page-load", paint);
   paint();
   if (!muted()) {
     void start().then((ok) => {

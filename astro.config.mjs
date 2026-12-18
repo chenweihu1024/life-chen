@@ -1,9 +1,9 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Project site on GitHub Pages: https://chenweihu1024.github.io/life-chen/
+// Custom domain: https://lifechen.cn/
 export default defineConfig({
-  site: 'https://chenweihu1024.github.io',
-  base: '/life-chen',
+  site: 'https://lifechen.cn',
+  base: '/',
   trailingSlash: 'always',
 });
