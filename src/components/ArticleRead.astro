@@ -1,0 +1,247 @@
+---
+import { formatDate } from "../lib/entries";
+import { withBase } from "../lib/paths";
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  date: Date;
+  backHref: string;
+  backLabel: string;
+  headings?: Heading[];
+}
+
+const { title, date, backHref, backLabel, headings = [] } = Astro.props;
+const toc = headings.filter((heading) => heading.depth === 2);
+---
+
+<div class:list={["read", { "has-toc": toc.length > 0 }]}>
+  <a class="back" href={withBase(backHref)}>{backLabel}</a>
+  {
+    toc.length > 0 && (
+      <nav class="toc" aria-label="段落">
+        <ol>
+          {toc.map((heading) => (
+            <li>
+              <a href={`#${heading.slug}`}>{heading.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+  <article class="sheet">
+    <time datetime={date.toISOString()}>{formatDate(date)}</time>
+    <h1>{title}</h1>
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</div>
+
+<style>
+  .read {
+    align-self: center;
+    width: min(100%, 940px);
+    margin: 4.75rem auto 0;
+    padding-bottom: 5.5rem;
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: 3.25rem;
+    color: var(--faint);
+    font-size: 0.88rem;
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: #e2c48a;
+  }
+
+  .sheet time {
+    display: block;
+    color: var(--faint);
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+  }
+
+  .sheet h1 {
+    margin: 0.7rem 0 1.6rem;
+    max-width: none;
+    color: #f4efe6;
+    font-family: var(--serif);
+    font-size: clamp(1.85rem, 2.8vw, 2.2rem);
+    font-synthesis: none;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.32;
+  }
+
+  .prose {
+    max-width: none;
+    color: #cfc6b8;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  .prose :global(h2),
+  .prose :global(h3) {
+    color: #f4efe6;
+    font-family: var(--serif);
+    font-synthesis: weight;
+    font-weight: 600;
+    line-height: 1.45;
+    scroll-margin-top: 5.5rem;
+  }
+
+  .prose :global(h2) {
+    margin: 2.25rem 0 0.85rem;
+    font-size: 1.35rem;
+  }
+
+  .prose :global(h3) {
+    margin: 1.75rem 0 0.65rem;
+    font-size: 1.12rem;
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 0.85rem;
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.35em;
+  }
+
+  .prose :global(li) {
+    margin-bottom: 0.25rem;
+  }
+
+  .prose :global(strong),
+  .prose :global(b) {
+    color: #f4efe6;
+    font-synthesis: weight;
+    font-weight: 700;
+  }
+
+  .prose :global(a) {
+    color: #c4a36a;
+    text-underline-offset: 0.18em;
+  }
+
+  .prose :global(a:hover) {
+    color: #e2c48a;
+  }
+
+  .prose :global(blockquote) {
+    margin: 1.25rem 0;
+    padding: 0.1rem 0 0.1rem 1.05rem;
+    border-left: 2px solid #c4a36a;
+    color: #cfc6b8;
+  }
+
+  .prose :global(pre) {
+    margin: 1.4rem 0 1.6rem;
+    padding: 1.15rem 1.25rem;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #10141c !important;
+    color: #e8e0d4;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+
+  .prose :global(pre code) {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .prose :global(p code),
+  .prose :global(li code) {
+    padding: 0.08em 0.35em;
+    border-radius: 4px;
+    background: rgba(244, 239, 230, 0.08);
+    color: #f4efe6;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.9em;
+  }
+
+  .prose :global(img),
+  .prose :global(video) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.15rem 0 1.35rem;
+    border-radius: 12px;
+  }
+
+  .prose :global(video) {
+    background: #10141c;
+  }
+
+  .toc {
+    display: none;
+  }
+
+  .toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--line);
+  }
+
+  .toc a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.35rem 0 0.35rem 0.85rem;
+    border-left: 2px solid transparent;
+    color: var(--faint);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: #e2c48a;
+    border-left-color: #c4a36a;
+  }
+
+  @media (min-width: 1400px) {
+    .read.has-toc .toc {
+      display: block;
+      position: fixed;
+      top: 7.5rem;
+      left: max(1.25rem, calc((100vw - 940px) / 2 - 13.75rem));
+      width: 12.5rem;
+      max-height: 70vh;
+      overflow: auto;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .read {
+      margin-top: 3.25rem;
+    }
+
+    .back {
+      margin-bottom: 2.4rem;
+    }
+
+    .sheet h1 {
+      font-size: 1.7rem;
+    }
+  }
+</style>
