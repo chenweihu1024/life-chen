@@ -1,0 +1,214 @@
+---
+import Base from "../layouts/Base.astro";
+import { withBase } from "../lib/paths";
+
+interface Props {
+  slug: string;
+  deck: string;
+  what: string[];
+  steps: string[];
+  note: string;
+  more: string;
+}
+
+const { slug, deck, what, steps, note, more } = Astro.props;
+const folder = `https://github.com/chenweihu1024/chen-ai-skill/tree/main/skills/${slug}`;
+---
+
+<Base title={slug} description={deck}>
+  <article class="skill">
+    <header class="intro">
+      <a class="back" href={withBase("/sediment/")}>← 返回沉淀</a>
+      <p class="kicker">{slug.toUpperCase()}</p>
+      <h1>{slug}</h1>
+      <p class="deck">{deck}</p>
+      <a class="github" href={folder}>GitHub ↗</a>
+    </header>
+
+    <section class="detail">
+      <p class="mark">01 · 它做什么</p>
+      <div class="copy">
+        {what.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </section>
+
+    <section class="detail">
+      <p class="mark">02 · 怎么工作</p>
+      <div class="copy">
+        <ol>
+          {steps.map((step) => <li>{step}</li>)}
+        </ol>
+        <p>{note}</p>
+      </div>
+    </section>
+
+    <footer class="more">
+      <p>{more}</p>
+      <a href={folder}>打开仓库 ↗</a>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .skill {
+    max-width: 68rem;
+    padding: 8vh 0 5rem;
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: 3.2rem;
+    color: var(--faint);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.86rem;
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: #e2c48a;
+  }
+
+  .kicker {
+    margin: 0 0 0.85rem;
+    color: #c4a36a;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    line-height: 1.4;
+  }
+
+  h1 {
+    margin: 0;
+    color: #e6dfd4;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: clamp(2.6rem, 5vw, 3.8rem);
+    font-synthesis: none;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    line-height: 1.08;
+  }
+
+  .deck {
+    max-width: 36rem;
+    margin: 1.1rem 0 0;
+    color: var(--muted);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+
+  .github {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.6rem;
+    margin-top: 1.7rem;
+    padding: 0 1.05rem;
+    border: 1px solid var(--line);
+    color: #e6dfd4;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.86rem;
+    text-decoration: none;
+  }
+
+  .github:hover {
+    border-color: rgba(196, 163, 106, 0.55);
+    color: #e2c48a;
+  }
+
+  .detail {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 40rem);
+    gap: 2.5rem;
+    padding: 3.4rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .detail:first-of-type {
+    margin-top: 3.6rem;
+  }
+
+  .mark {
+    margin: 0.35rem 0 0;
+    color: #c4a36a;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+  }
+
+  .copy p,
+  .copy li {
+    color: color-mix(in srgb, #c8c2b8 calc((1 - var(--dawn)) * 100%), #5c4638);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 1.02rem;
+    font-weight: 400;
+    line-height: 1.85;
+  }
+
+  .copy p {
+    margin: 0 0 1.15rem;
+  }
+
+  .copy p:last-child {
+    margin-bottom: 0;
+  }
+
+  .copy ol {
+    margin: 0 0 1.25rem;
+    padding: 0 0 0 1.2rem;
+  }
+
+  .copy li + li {
+    margin-top: 0.7rem;
+  }
+
+  .more {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-top: 2.8rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .more p {
+    max-width: 28rem;
+    margin: 0;
+    color: var(--muted);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .more a {
+    color: #c4a36a;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.92rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .more a:hover {
+    color: #e2c48a;
+  }
+
+  @media (max-width: 800px) {
+    .detail,
+    .more {
+      display: block;
+    }
+
+    .mark {
+      margin-bottom: 1rem;
+    }
+
+    .more a {
+      display: inline-block;
+      margin-top: 1rem;
+    }
+  }
+</style>
