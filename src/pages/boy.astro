@@ -1,8 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { readFileSync } from "node:fs";
-
-const cat = readFileSync(new URL("../assets/cat.svg", import.meta.url), "utf8");
+import cat from "../assets/cat.svg?raw";
 ---
 
 <Base title="猫">
