@@ -1,5 +1,240 @@
 ---
 import Base from "../layouts/Base.astro";
+import PageMast from "../components/PageMast.astro";
+
+const sparks = [
+  {
+    zh: "抓住稍纵即逝的灵感尾巴...",
+    en: "Catch the fleeting tail of an idea...",
+  },
+  {
+    zh: "可能是短暂放空的妄想...",
+    en: "Perhaps a brief, idle fancy...",
+  },
+  {
+    zh: "亦或是值得深思的命题...",
+    en: "Or a question worth dwelling on...",
+  },
+];
+
+const firstSpark = {
+  zh: "AI时代的浪潮下，如何成为弄潮儿？",
+  en: "In the tide of the AI age, how does one ride the wave?",
+};
+
+const river = [
+  {
+    zh: "可能是学习途中的记录...",
+    en: "Perhaps notes gathered while learning...",
+  },
+  {
+    zh: "亦或是反复推敲的技术...",
+    en: "Or a technique turned over again and again...",
+  },
+  {
+    zh: "点滴积累终会汇流奔涌...",
+    en: "Gathered drops will someday rush as a river...",
+  },
+];
 ---
 
-<Base title="思考" />
+<Base title="思考">
+  <div class="thoughts">
+    <PageMast
+      en="THOUGHTS"
+      title="思考 · 灵感涓流"
+      sub="不积小流，无以成江海......"
+      subEn="Without small streams, there is no river or sea......"
+    />
+    <div class="pair">
+      <section class="col" aria-labelledby="sparks-title">
+        <h2 id="sparks-title">点滴灵感</h2>
+        <ul class="gloss">
+          {
+            sparks.map((line) => (
+              <li>
+                <p class="zh">{line.zh}</p>
+                <p class="en">{line.en}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <article class="spark">
+          <p class="zh">{firstSpark.zh}</p>
+          <p class="en">{firstSpark.en}</p>
+        </article>
+      </section>
+
+      <div class="seam" aria-hidden="true"></div>
+
+      <section class="col" aria-labelledby="river-title">
+        <h2 id="river-title">汇流成河</h2>
+        <ul class="gloss">
+          {
+            river.map((line) => (
+              <li>
+                <p class="zh">{line.zh}</p>
+                <p class="en">{line.en}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .thoughts {
+    width: min(68rem, 100%);
+    margin: 0 auto;
+    padding-bottom: 6rem;
+  }
+
+  .thoughts :global(.mast) {
+    width: 100%;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) auto minmax(0, 0.85fr);
+    column-gap: clamp(2.2rem, 4vw, 3.6rem);
+    align-items: stretch;
+    margin-top: 2.45rem;
+  }
+
+  .seam {
+    position: relative;
+    width: 1px;
+    align-self: stretch;
+    min-height: 16rem;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(196, 163, 106, 0.16) 18%,
+      rgba(196, 163, 106, 0.22) 50%,
+      rgba(196, 163, 106, 0.16) 82%,
+      transparent 100%
+    );
+    overflow: hidden;
+  }
+
+  .seam::after {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 28%;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      rgba(226, 196, 138, 0.42),
+      transparent
+    );
+    animation: seam-drift 11s ease-in-out infinite;
+    content: "";
+  }
+
+  @keyframes seam-drift {
+    0%,
+    100% {
+      transform: translateY(-20%);
+      opacity: 0.18;
+    }
+    50% {
+      transform: translateY(280%);
+      opacity: 0.55;
+    }
+  }
+
+  h2 {
+    margin: 0;
+    color: #e6dfd4;
+    font-family: var(--serif);
+    font-size: clamp(1.7rem, 2.6vw, 2.15rem);
+    font-synthesis: none;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+  }
+
+  .gloss {
+    margin: 0.95rem 0 0;
+    padding: 0 0 0 0.85rem;
+    border-left: 1px solid rgba(196, 163, 106, 0.22);
+    list-style: none;
+  }
+
+  .gloss li + li {
+    margin-top: 0.48rem;
+  }
+
+  .gloss .zh {
+    margin: 0;
+    color: color-mix(in srgb, #c8c2b8 78%, transparent);
+    font-family: var(--serif);
+    font-size: 0.82rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.45;
+  }
+
+  .gloss .en {
+    margin: 0.06rem 0 0;
+    color: var(--faint);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.68rem;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.35;
+  }
+
+  .spark .zh,
+  .spark .en {
+    margin: 0;
+  }
+
+  .spark {
+    margin-top: 1.55rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .spark .zh {
+    color: #e6dfd4;
+    font-family: var(--serif);
+    font-size: 1.18rem;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    line-height: 1.55;
+  }
+
+  .spark .en {
+    margin-top: 0.4rem;
+    color: #c4a36a;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.84rem;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seam::after {
+      animation: none;
+      opacity: 0.28;
+      transform: translateY(120%);
+    }
+  }
+
+  @media (max-width: 800px) {
+    .pair {
+      grid-template-columns: 1fr;
+      row-gap: 3.6rem;
+    }
+
+    .seam {
+      display: none;
+    }
+  }
+</style>

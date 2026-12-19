@@ -1,0 +1,78 @@
+---
+interface Props {
+  en: string;
+  title: string;
+  sub: string;
+  subEn: string;
+  titleId?: string;
+}
+
+const { en, title, sub, subEn, titleId } = Astro.props;
+---
+
+<header class="mast">
+  <p class="mast-en">{en}</p>
+  <h1 id={titleId}>{title}</h1>
+  <p class="mast-sub">{sub}</p>
+  <p class="mast-sub-en">{subEn}</p>
+</header>
+
+<style>
+  .mast {
+    width: min(70rem, 100%);
+    margin: 5.6rem auto 0;
+    padding-bottom: 1.85rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mast-en {
+    margin: 0 0 0.95rem;
+    color: #c4a36a;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    color: #e6dfd4;
+    font-family: var(--serif);
+    font-size: clamp(2.35rem, 4.6vw, 3.55rem);
+    font-synthesis: none;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1.18;
+  }
+
+  .mast-sub {
+    max-width: 36rem;
+    margin: 1.05rem 0 0;
+    color: var(--muted);
+    font-family: var(--serif);
+    font-size: 1.02rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.7;
+  }
+
+  .mast-sub-en {
+    max-width: 36rem;
+    margin: 0.28rem 0 0;
+    color: var(--faint);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.82rem;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 800px) {
+    .mast {
+      margin-top: 4.2rem;
+    }
+  }
+</style>

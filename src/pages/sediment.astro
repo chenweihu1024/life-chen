@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import PageMast from "../components/PageMast.astro";
 import { withBase } from "../lib/paths";
 
 const repo = "https://github.com/chenweihu1024/chen-ai-skill";
@@ -50,6 +51,12 @@ const skills = [
 
 <Base title="沉淀">
   <div class="sediment">
+    <PageMast
+      en="DEPTH"
+      title="沉淀 · 积微成著"
+      sub="河沙裹流，非沉淀不能清澈......"
+      subEn="Sand rides the current; only settling brings clarity......"
+    />
     <section class="shelf" aria-labelledby="skill-shelf-title">
       <p class="kicker">沉淀 · SKILLS</p>
       <div class="band">
@@ -85,7 +92,7 @@ const skills = [
 <style>
   .shelf {
     width: min(70rem, 100%);
-    margin-top: 5.25rem;
+    margin-top: 2.35rem;
     margin-inline: auto;
     padding-bottom: 6rem;
   }

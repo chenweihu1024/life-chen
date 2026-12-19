@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import PageMast from "../../components/PageMast.astro";
 import { withBase } from "../../lib/paths";
 
 const entries = (await getCollection("pits")).sort(
@@ -10,28 +11,13 @@ const entries = (await getCollection("pits")).sort(
 
 <Base title="小泥坑">
   <div class="pits">
-    <section class="shelf" aria-labelledby="step-title">
-      <p class="kicker">小泥坑 · PITS</p>
-      <div class="band">
-        <h2 id="step-title" class="heading">
-          <span class="foot-wrap">
-            <svg class="foot" viewBox="0 0 80 108" aria-hidden="true">
-              <ellipse cx="22" cy="20" rx="11" ry="13" fill="currentColor"></ellipse>
-              <ellipse cx="40" cy="12" rx="9" ry="11" fill="currentColor"></ellipse>
-              <ellipse cx="56" cy="17" rx="8" ry="10" fill="currentColor"></ellipse>
-              <ellipse cx="68" cy="29" rx="6.5" ry="8" fill="currentColor"></ellipse>
-              <ellipse cx="73" cy="43" rx="5.2" ry="6.6" fill="currentColor"></ellipse>
-              <path
-                fill="currentColor"
-                d="M20 48c-13 5-17 18-15 34 2 16 15 22 30 22 17 0 30-9 32-24 2-13-3-23-13-29-7 7-16 9-24 7-5-1-8-5-10-10z"
-              ></path>
-            </svg>
-          </span>
-          <span>踩一踩</span>
-        </h2>
-        <p class="lead">A light step.</p>
-      </div>
-
+    <PageMast
+      en="PITS"
+      title="小泥坑 · 轻轻一踩"
+      sub="点滴坎坷亦是成长......"
+      subEn="A little stumble is still growth......"
+    />
+    <section class="shelf" aria-label="小泥坑文章">
       <ol class="list">
         {
           entries.map((entry, index) => (
@@ -52,82 +38,15 @@ const entries = (await getCollection("pits")).sort(
 <style>
   .shelf {
     width: min(70rem, 100%);
-    margin-top: 5.25rem;
+    margin-top: 2.35rem;
     margin-inline: auto;
     padding-bottom: 6rem;
   }
 
-  .kicker {
-    margin: 0 0 1.15rem;
-    color: #c4a36a;
-    font-family: "SF Mono", ui-monospace, monospace;
-    font-size: 0.72rem;
-    font-weight: 400;
-    letter-spacing: 0.2em;
-    line-height: 1.4;
-    text-transform: uppercase;
-  }
-
-  .band {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 4.5rem;
-  }
-
-  .heading {
-    display: flex;
-    align-items: center;
-    gap: 0.42em;
-    margin: 0;
-    color: #e6dfd4;
-    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
-    font-size: clamp(2.25rem, 4.5vw, 3.45rem);
-    font-synthesis: none;
-    font-weight: 300;
-    letter-spacing: 0.04em;
-    line-height: 1;
-  }
-
-  .heading > span:last-child {
-    line-height: 1.05;
-  }
-
-  .foot-wrap {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 0.72em;
-    height: 0.96em;
-    line-height: 0;
-  }
-
-  .foot {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    color: #e2c48a;
-  }
-
-  .lead {
-    max-width: 17.5rem;
-    margin: 0 0 0.35rem;
-    color: var(--muted);
-    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Songti SC", serif;
-    font-size: 1.05rem;
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: 0.01em;
-    line-height: 1.6;
-  }
-
   .list {
-    margin: 3.2rem 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--line);
   }
 
   .row {
@@ -181,17 +100,6 @@ const entries = (await getCollection("pits")).sort(
   @media (max-width: 800px) {
     .shelf {
       margin-top: 4rem;
-    }
-
-    .band {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1.35rem;
-    }
-
-    .lead {
-      max-width: 22rem;
-      margin: 0;
     }
 
     .row-link {

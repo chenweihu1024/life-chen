@@ -1,10 +1,17 @@
 ---
 import Base from "../layouts/Base.astro";
+import PageMast from "../components/PageMast.astro";
 import { convertNote } from "../lib/to-pdf";
 ---
 
 <Base title="小玩意">
   <div class="toys" data-tools>
+    <PageMast
+      en="TOYS"
+      title="小玩意 · 散落零件"
+      sub="一些可能有用的小零件......"
+      subEn="A few small parts that might help......"
+    />
     <section class="shelf" aria-labelledby="tools-title">
       <p class="kicker">小玩意 · TOOLS</p>
       <h2 id="tools-title" class="heading">
@@ -255,7 +262,7 @@ import { convertNote } from "../lib/to-pdf";
 <style>
   .shelf {
     width: min(70rem, 100%);
-    margin-top: 5.25rem;
+    margin-top: 2.35rem;
     margin-inline: auto;
     padding-bottom: 6rem;
   }

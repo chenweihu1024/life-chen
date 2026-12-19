@@ -2,6 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import EntryList from "../../components/EntryList.astro";
 import AlongSlip from "../../components/AlongSlip.astro";
+import PageMast from "../../components/PageMast.astro";
 import { listEntries } from "../../lib/entries";
 import { withBase } from "../../lib/paths";
 import { alongLanes, type AlongLane } from "../../data/along";
@@ -16,10 +17,14 @@ function href(lane: AlongLane) {
 
 <Base title="随记">
   <div class="notes">
+    <PageMast
+      en="NOTES"
+      title="随记 · 沿途风声"
+      sub="风尘仆仆的旅人，别迷失了自己......"
+      subEn="Dusty traveler, do not lose yourself......"
+      titleId="wind-title"
+    />
     <section class="wind" aria-labelledby="wind-title">
-      <h2 id="wind-title">沿途风声</h2>
-      <p class="en">ALONG THE WAY</p>
-
       <div class="grid">
         <section class="lane">
           <header class="lane-head">
@@ -62,28 +67,15 @@ function href(lane: AlongLane) {
 </Base>
 
 <style>
+  .notes :global(.mast) {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
   .wind {
-    margin-top: 5.25rem;
+    margin-top: 2.35rem;
     padding-bottom: 4rem;
-  }
-
-  .wind h2 {
-    margin: 0;
-    color: #e6dfd4;
-    font-family: var(--serif);
-    font-size: clamp(2.2rem, 4vw, 3.1rem);
-    font-synthesis: none;
-    font-weight: 400;
-    line-height: 1.15;
-  }
-
-  .en {
-    margin: 0.55rem 0 0;
-    color: #c4a36a;
-    font-family: "SF Mono", ui-monospace, monospace;
-    font-size: 0.72rem;
-    font-weight: 400;
-    letter-spacing: 0.2em;
   }
 
   .grid {
@@ -91,7 +83,7 @@ function href(lane: AlongLane) {
     grid-template-columns: 1fr 1fr;
     column-gap: clamp(4rem, 6vw, 7rem);
     row-gap: 4.5rem;
-    margin-top: 2.4rem;
+    margin-top: 0;
   }
 
   .lane-head {
@@ -153,6 +145,7 @@ function href(lane: AlongLane) {
 
   .set {
     gap: 0.75rem;
+    padding-bottom: 0.75rem;
   }
 
   .track {
