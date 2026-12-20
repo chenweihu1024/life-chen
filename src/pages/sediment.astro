@@ -79,6 +79,12 @@ const skills = [
                 </div>
                 <span class="jump">了解 →</span>
               </a>
+              <a
+                class="github"
+                href={`${repo}/tree/main/skills/${skill.slug}`}
+              >
+                GitHub ↗
+              </a>
             </li>
           ))
         }
@@ -151,6 +157,10 @@ const skills = [
   }
 
   .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: center;
     border-bottom: 1px solid var(--line);
   }
 
@@ -159,9 +169,24 @@ const skills = [
     grid-template-columns: 3.2rem minmax(0, 1fr) auto;
     gap: 1.35rem;
     align-items: center;
+    min-width: 0;
     padding: 1.15rem 0 1.25rem;
     color: inherit;
     text-decoration: none;
+  }
+
+  .github {
+    color: #c4a36a;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.86rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .github:hover {
+    color: #e2c48a;
   }
 
   .row-link:hover {
@@ -240,6 +265,10 @@ const skills = [
     .lead {
       max-width: 22rem;
       margin: 0;
+    }
+
+    .row {
+      gap: 0.75rem;
     }
 
     .row-link {
