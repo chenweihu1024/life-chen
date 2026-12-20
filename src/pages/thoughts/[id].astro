@@ -1,0 +1,28 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import ArticleRead from "../../components/ArticleRead.astro";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("thoughts");
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<Base title={entry.data.title} description={entry.data.summary}>
+  <ArticleRead
+    title={entry.data.title}
+    date={entry.data.date}
+    backHref="/thoughts/"
+    backLabel="← 返回思考"
+    headings={headings}
+  >
+    <Content />
+  </ArticleRead>
+</Base>

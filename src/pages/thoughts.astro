@@ -1,6 +1,24 @@
 ---
+import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import PageMast from "../components/PageMast.astro";
+import { withBase } from "../lib/paths";
+
+const riverOrder = [
+  "backend-architecture",
+  "variable-height-hero",
+  "cross-platform-anti-degradation",
+];
+
+const rivers = (await getCollection("thoughts")).sort((a, b) => {
+  const dateDiff = b.data.date.valueOf() - a.data.date.valueOf();
+  if (dateDiff !== 0) return dateDiff;
+  return riverOrder.indexOf(a.id) - riverOrder.indexOf(b.id);
+});
+
+function listDate(date: Date) {
+  return date.toISOString().slice(0, 10).replaceAll("-", ".");
+}
 
 const sparks = [
   {
@@ -79,6 +97,20 @@ const river = [
             ))
           }
         </ul>
+        {
+          rivers.map((entry) => (
+            <article class="spark river-entry">
+              <a class="river-link" href={withBase(`/thoughts/${entry.id}/`)}>
+                <time datetime={entry.data.date.toISOString()}>{listDate(entry.data.date)}</time>
+                <span class="river-main">
+                  <span class="zh">{entry.data.title}</span>
+                  <span class="jump" aria-hidden="true">→</span>
+                </span>
+                {entry.data.summary && <span class="en">{entry.data.summary}</span>}
+              </a>
+            </article>
+          ))
+        }
       </section>
     </div>
   </div>
@@ -200,6 +232,10 @@ const river = [
     border-top: 1px solid var(--line);
   }
 
+  .river-entry + .river-entry {
+    margin-top: 1.15rem;
+  }
+
   .spark .zh {
     color: #e6dfd4;
     font-family: var(--serif);
@@ -217,6 +253,62 @@ const river = [
     font-style: italic;
     font-weight: 400;
     line-height: 1.5;
+  }
+
+  .river-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .river-link time {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: var(--faint);
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+  }
+
+  .river-main {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .river-link .zh {
+    display: block;
+    color: #e6dfd4;
+    font-family: var(--serif);
+    font-size: 1.18rem;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    line-height: 1.55;
+  }
+
+  .river-link .en {
+    display: block;
+    margin-top: 0.4rem;
+    color: #c4a36a;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.84rem;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .river-link .jump {
+    flex: none;
+    color: var(--faint);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+
+  .river-link:hover .zh,
+  .river-link:hover .jump {
+    color: #e2c48a;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,12 @@
-const storageKey = "life-ambience";
+type AmbienceController = {
+  paint: () => void;
+};
+
+declare global {
+  interface Window {
+    __lifeAmbience?: AmbienceController;
+  }
+}
 
 function sourceUrl() {
   const base = import.meta.env.BASE_URL || "/";
@@ -8,14 +16,19 @@ function sourceUrl() {
 function startAmbience() {
   if (!document.querySelector("[data-ambience]")) return;
 
+  if (window.__lifeAmbience) {
+    window.__lifeAmbience.paint();
+    return;
+  }
+
   const audio = new Audio(sourceUrl());
   audio.loop = true;
   audio.preload = "auto";
   audio.volume = 0.7;
+  audio.autoplay = false;
 
   let playing = false;
   let starting = false;
-  let armed = false;
 
   const paint = () => {
     document.querySelectorAll<HTMLButtonElement>("[data-ambience]").forEach((button) => {
@@ -24,43 +37,26 @@ function startAmbience() {
     });
   };
 
-  const muted = () => sessionStorage.getItem(storageKey) === "muted";
-
-  const stop = (remember: boolean) => {
+  const stop = () => {
     audio.pause();
     audio.currentTime = 0;
     playing = false;
-    if (remember) sessionStorage.setItem(storageKey, "muted");
     paint();
   };
 
   const start = async () => {
-    if (playing || starting || muted()) return false;
+    if (playing || starting) return;
     starting = true;
     try {
       await audio.play();
       playing = true;
       paint();
-      return true;
     } catch {
-      return false;
+      playing = false;
+      paint();
     } finally {
       starting = false;
     }
-  };
-
-  const arm = () => {
-    if (armed) return;
-    armed = true;
-    const once = (event: Event) => {
-      const target = event.target;
-      if (target instanceof Element && target.closest("[data-ambience]")) return;
-      window.removeEventListener("pointerdown", once);
-      window.removeEventListener("keydown", once);
-      void start();
-    };
-    window.addEventListener("pointerdown", once);
-    window.addEventListener("keydown", once);
   };
 
   document.addEventListener("click", (event) => {
@@ -70,24 +66,19 @@ function startAmbience() {
     if (!button) return;
 
     if (playing) {
-      stop(true);
+      stop();
       return;
     }
-    sessionStorage.removeItem(storageKey);
     void start();
   });
 
   audio.addEventListener("ended", () => {
-    if (!audio.loop) stop(false);
+    if (!audio.loop) stop();
   });
 
   document.addEventListener("astro:page-load", paint);
+  window.__lifeAmbience = { paint };
   paint();
-  if (!muted()) {
-    void start().then((ok) => {
-      if (!ok) arm();
-    });
-  }
 }
 
 startAmbience();
