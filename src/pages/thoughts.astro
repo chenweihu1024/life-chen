@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import PageMast from "../components/PageMast.astro";
+import { thoughtSparks } from "../data/thought-sparks";
 import { withBase } from "../lib/paths";
 
 const riverOrder = [
@@ -11,14 +12,28 @@ const riverOrder = [
   "cross-platform-anti-degradation",
 ];
 
-const rivers = (await getCollection("thoughts")).sort((a, b) => {
-  const dateDiff = b.data.date.valueOf() - a.data.date.valueOf();
-  if (dateDiff !== 0) return dateDiff;
-  return riverOrder.indexOf(a.id) - riverOrder.indexOf(b.id);
-});
+const thoughts = await getCollection("thoughts");
+
+const rivers = thoughts
+  .filter((entry) => entry.data.shelf !== "library")
+  .sort((a, b) => {
+    const dateDiff = b.data.date.valueOf() - a.data.date.valueOf();
+    if (dateDiff !== 0) return dateDiff;
+    return riverOrder.indexOf(a.id) - riverOrder.indexOf(b.id);
+  });
+
+const libraryEntries = thoughts
+  .filter((entry) => entry.data.shelf === "library")
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 function listDate(date: Date) {
   return date.toISOString().slice(0, 10).replaceAll("-", ".");
+}
+
+const PAGE_SIZE = 3;
+
+function pageCount(total: number) {
+  return Math.max(1, Math.ceil(total / PAGE_SIZE));
 }
 
 const sparks = [
@@ -36,10 +51,7 @@ const sparks = [
   },
 ];
 
-const firstSpark = {
-  zh: "AI时代的浪潮下，如何成为弄潮儿？",
-  en: "In the tide of the AI age, how does one ride the wave?",
-};
+const sparkItems = thoughtSparks;
 
 const river = [
   {
@@ -55,6 +67,13 @@ const river = [
     en: "Gathered drops will someday rush as a river...",
   },
 ];
+
+const library = [
+  {
+    zh: "一些可能值得反复翻阅的...",
+    en: "A few pieces worth turning back to...",
+  },
+];
 ---
 
 <Base title="思考">
@@ -66,7 +85,7 @@ const river = [
       subEn="Without small streams, there is no river or sea......"
     />
     <div class="pair">
-      <section class="col" aria-labelledby="sparks-title">
+      <section class="col" aria-labelledby="sparks-title" data-pager>
         <h2 id="sparks-title">点滴灵感</h2>
         <ul class="gloss">
           {
@@ -78,15 +97,45 @@ const river = [
             ))
           }
         </ul>
-        <article class="spark">
-          <p class="zh">{firstSpark.zh}</p>
-          <p class="en">{firstSpark.en}</p>
-        </article>
+        <div class="page-list" data-page-list>
+          {
+            sparkItems.map((spark, index) => (
+              <article
+                class:list={[
+                  "spark",
+                  "body" in spark && spark.body ? "spark-note" : undefined,
+                  index === 0 && "page-lead",
+                ]}
+                data-page-item
+                hidden={index >= PAGE_SIZE}
+              >
+                <p class="zh">{spark.zh}</p>
+                <p class="en">{spark.en}</p>
+                {"body" in spark && spark.body && <p class="body">{spark.body}</p>}
+                {"items" in spark && spark.items && (
+                  <ol class="points">
+                    {spark.items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ol>
+                )}
+              </article>
+            ))
+          }
+        </div>
+        <nav class="pager" data-pager-nav aria-label="点滴灵感分页">
+          <p class="pager-status">
+            <span data-page-now>1</span>
+            <span aria-hidden="true"> / </span>
+            <span data-page-total>{pageCount(sparkItems.length)}</span>
+          </p>
+          <button class="pager-next" type="button" data-page-next>下一页</button>
+        </nav>
       </section>
 
       <div class="seam" aria-hidden="true"></div>
 
-      <section class="col" aria-labelledby="river-title">
+      <section class="col" aria-labelledby="river-title" data-pager>
         <h2 id="river-title">汇流成河</h2>
         <ul class="gloss">
           {
@@ -98,9 +147,59 @@ const river = [
             ))
           }
         </ul>
+        <div class="page-list" data-page-list>
+          {
+            rivers.map((entry, index) => (
+              <article
+                class:list={["spark", "river-entry", index === 0 && "page-lead"]}
+                data-page-item
+                hidden={index >= PAGE_SIZE}
+              >
+                <a class="river-link" href={withBase(`/thoughts/${entry.id}/`)}>
+                  <time datetime={entry.data.date.toISOString()}>{listDate(entry.data.date)}</time>
+                  <span class="river-main">
+                    <span class="zh">{entry.data.title}</span>
+                    <span class="jump" aria-hidden="true">→</span>
+                  </span>
+                  {entry.data.summary && <span class="en">{entry.data.summary}</span>}
+                </a>
+              </article>
+            ))
+          }
+        </div>
+        <nav class="pager" data-pager-nav aria-label="汇流成河分页">
+          <p class="pager-status">
+            <span data-page-now>1</span>
+            <span aria-hidden="true"> / </span>
+            <span data-page-total>{pageCount(rivers.length)}</span>
+          </p>
+          <button class="pager-next" type="button" data-page-next>下一页</button>
+        </nav>
+      </section>
+    </div>
+
+    <div class="seam seam-across" aria-hidden="true"></div>
+
+    <section class="library" aria-labelledby="library-title" data-pager>
+      <h2 id="library-title">硬核文库</h2>
+      <ul class="gloss">
         {
-          rivers.map((entry) => (
-            <article class="spark river-entry">
+          library.map((line) => (
+            <li>
+              <p class="zh">{line.zh}</p>
+              <p class="en">{line.en}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="page-list" data-page-list>
+        {
+          libraryEntries.map((entry, index) => (
+            <article
+              class:list={["spark", "river-entry", index === 0 && "page-lead"]}
+              data-page-item
+              hidden={index >= PAGE_SIZE}
+            >
               <a class="river-link" href={withBase(`/thoughts/${entry.id}/`)}>
                 <time datetime={entry.data.date.toISOString()}>{listDate(entry.data.date)}</time>
                 <span class="river-main">
@@ -112,10 +211,109 @@ const river = [
             </article>
           ))
         }
-      </section>
-    </div>
+      </div>
+      <nav class="pager" data-pager-nav aria-label="硬核文库分页">
+        <p class="pager-status">
+          <span data-page-now>1</span>
+          <span aria-hidden="true"> / </span>
+          <span data-page-total>{pageCount(libraryEntries.length)}</span>
+        </p>
+        <button class="pager-next" type="button" data-page-next>下一页</button>
+      </nav>
+    </section>
   </div>
 </Base>
+
+<script>
+  const PAGE_SIZE = 3;
+
+  function itemsOf(module: HTMLElement) {
+    return [...module.querySelectorAll<HTMLElement>("[data-page-item]")];
+  }
+
+  function pageCount(total: number) {
+    return Math.max(1, Math.ceil(total / PAGE_SIZE));
+  }
+
+  function showPage(module: HTMLElement, page: number) {
+    const items = itemsOf(module);
+    const total = pageCount(items.length);
+    const next = ((page - 1 + total) % total) + 1;
+    const start = (next - 1) * PAGE_SIZE;
+    items.forEach((item, index) => {
+      const onPage = index >= start && index < start + PAGE_SIZE;
+      item.hidden = !onPage;
+      item.classList.toggle("page-lead", onPage && index === start);
+    });
+    module.dataset.page = String(next);
+    const now = module.querySelector("[data-page-now]");
+    const pages = module.querySelector("[data-page-total]");
+    if (now) now.textContent = String(next);
+    if (pages) pages.textContent = String(total);
+  }
+
+  function lockListHeight(module: HTMLElement) {
+    const list = module.querySelector<HTMLElement>("[data-page-list]");
+    if (!list) return;
+    const current = Number(module.dataset.page || "1");
+    const total = pageCount(itemsOf(module).length);
+    let max = 0;
+    list.style.minHeight = "";
+    list.style.visibility = "hidden";
+    for (let page = 1; page <= total; page += 1) {
+      showPage(module, page);
+      max = Math.max(max, list.offsetHeight);
+    }
+    list.style.minHeight = `${max}px`;
+    showPage(module, current);
+    list.style.visibility = "";
+  }
+
+  function equalizePair() {
+    const pair = document.querySelector<HTMLElement>(".pair");
+    if (!pair) return;
+    const cols = [...pair.querySelectorAll<HTMLElement>(":scope > .col")];
+    cols.forEach((col) => {
+      col.style.minHeight = "";
+    });
+    if (window.matchMedia("(max-width: 800px)").matches) return;
+    const height = Math.max(0, ...cols.map((col) => col.offsetHeight));
+    cols.forEach((col) => {
+      col.style.minHeight = `${height}px`;
+    });
+  }
+
+  function layoutPagers() {
+    document.querySelectorAll<HTMLElement>("[data-pager]").forEach(lockListHeight);
+    equalizePair();
+  }
+
+  function mountPagers() {
+    const modules = [...document.querySelectorAll<HTMLElement>("[data-pager]")];
+    if (!modules.length) return;
+
+    modules.forEach((module) => {
+      if (module.dataset.pagerReady === "1") return;
+      module.dataset.pagerReady = "1";
+      module.dataset.page = module.dataset.page || "1";
+      module.querySelector("[data-page-next]")?.addEventListener("click", (event) => {
+        event.preventDefault();
+        const top = window.scrollY;
+        const left = window.scrollX;
+        showPage(module, Number(module.dataset.page || "1") + 1);
+        equalizePair();
+        window.scrollTo(left, top);
+      });
+    });
+
+    layoutPagers();
+  }
+
+  document.addEventListener("astro:page-load", mountPagers);
+  window.addEventListener("resize", () => {
+    if (document.querySelector("[data-pager]")) layoutPagers();
+  });
+</script>
 
 <style>
   .thoughts {
@@ -167,6 +365,88 @@ const river = [
     content: "";
   }
 
+  .seam-across {
+    width: 100%;
+    height: 2px;
+    min-height: 0;
+    margin: 3.4rem 0 2.6rem;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(196, 163, 106, 0.16) 18%,
+      rgba(196, 163, 106, 0.22) 50%,
+      rgba(196, 163, 106, 0.16) 82%,
+      transparent 100%
+    );
+  }
+
+  .seam-across::after {
+    top: 0;
+    left: 0;
+    width: 28%;
+    height: 2px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(226, 196, 138, 0.42),
+      transparent
+    );
+    animation-name: seam-across-drift;
+  }
+
+  .col,
+  .library {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .library {
+    width: 100%;
+  }
+
+  .page-list {
+    flex: 1 1 auto;
+  }
+
+  .pager {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: auto;
+    padding-top: 1.7rem;
+    text-align: center;
+  }
+
+  .pager-status {
+    margin: 0;
+    color: var(--faint);
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+
+  .pager-next {
+    appearance: none;
+    margin: 0;
+    padding: 0.28rem 0.85rem 0.32rem;
+    border: 1px solid rgba(196, 163, 106, 0.38);
+    border-radius: 999px;
+    background: transparent;
+    color: #c4a36a;
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+
+  .pager-next:hover,
+  .pager-next:focus-visible {
+    border-color: #e2c48a;
+    color: #e2c48a;
+  }
+
   @keyframes seam-drift {
     0%,
     100% {
@@ -175,6 +455,18 @@ const river = [
     }
     50% {
       transform: translateY(280%);
+      opacity: 0.55;
+    }
+  }
+
+  @keyframes seam-across-drift {
+    0%,
+    100% {
+      transform: translateX(-20%);
+      opacity: 0.18;
+    }
+    50% {
+      transform: translateX(280%);
       opacity: 0.55;
     }
   }
@@ -233,7 +525,11 @@ const river = [
     border-top: 1px solid var(--line);
   }
 
-  .river-entry + .river-entry {
+  .page-list .spark.page-lead {
+    margin-top: 1.55rem;
+  }
+
+  .page-list .river-entry:not(.page-lead) {
     margin-top: 1.15rem;
   }
 
@@ -254,6 +550,24 @@ const river = [
     font-style: italic;
     font-weight: 400;
     line-height: 1.5;
+  }
+
+  .spark-note .body,
+  .spark-note .points {
+    margin: 0.7rem 0 0;
+    color: var(--muted);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.92rem;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+
+  .spark-note .points {
+    padding: 0 0 0 1.2rem;
+  }
+
+  .spark-note .points li + li {
+    margin-top: 0.4rem;
   }
 
   .river-link {
@@ -318,6 +632,10 @@ const river = [
       opacity: 0.28;
       transform: translateY(120%);
     }
+
+    .seam-across::after {
+      transform: translateX(120%);
+    }
   }
 
   @media (max-width: 800px) {
@@ -326,7 +644,7 @@ const river = [
       row-gap: 3.6rem;
     }
 
-    .seam {
+    .seam:not(.seam-across) {
       display: none;
     }
   }

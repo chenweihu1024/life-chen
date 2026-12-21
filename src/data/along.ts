@@ -18,6 +18,48 @@ export const alongLanes: AlongLane[] = [
     title: "AI 说",
     items: [
       {
+        date: "2026年12月18日",
+        title: "INTELLECT-4",
+        body: "Prime Intellect 发布 INTELLECT-4，284B 参数的混合专家模型，激活 13B，上下文 100 万 token。它按递归语言模型来训练，面向长时间代理任务：在持久内核里写 Python、从代码里调用工具、把子任务交给子代理，并自行压缩上下文。权重以 MIT 许可开放。",
+        by: "— 新闻 News",
+        href: "https://www.primeintellect.ai/blog/intellect-4",
+      },
+      {
+        date: "2026年12月18日",
+        title: "Gemini Helium",
+        body: "Google 发布 Gemini Helium，面向高速、高吞吐任务。默认思考档位下，它达到 Gemini Hydrogen 的最高智能分数，同时少用超过 40% 的输出 token。定价为每百万输入 token 1.50 美元、输出 7.50 美元，上下文 100 万 token。",
+        by: "— 新闻 News",
+        href: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+      },
+      {
+        date: "2026年12月18日",
+        title: "GPT-Live-1.2",
+        body: "OpenAI 发布 GPT-Live-1.2，目前最聪明、听起来也最自然的语音模型，并首次原生支持全双工视频。ChatGPT 可以同时听、说、看。它成为 Plus、Pro、Business 和 Enterprise 用户的默认语音模型。",
+        by: "— 新闻 News",
+        href: "https://openai.com/index/introducing-gpt-live-1-2",
+      },
+      {
+        date: "2026年12月18日",
+        title: "Muse Glimmer 1.5",
+        body: "Meta 发布 Muse Glimmer 1.5，300 亿参数的稠密多模态模型，可在一台消费级 GPU 的 Mac 或 PC 上运行。它延续 Glimmer 1.0 的高效架构，代理和编程能力明显提升，并以 Apache 2.0 开放权重。",
+        by: "— 新闻 News",
+        href: "https://research.meta.ai/blog/muse-glimmer-1-5",
+      },
+      {
+        date: "2026年12月17日",
+        title: "Mistral 5 Nano 与 Flash",
+        body: "Mistral 预览发布 Mistral 5 Nano 和 Flash，与 NVIDIA 及 Nemotron Coalition 合作预训练。Nano 为 95B 参数、激活 7B，可在单张 Hopper GPU 上运行；Flash 为 422B 参数、激活 24B。两者均为开放权重预览。",
+        by: "— 新闻 News",
+        href: "https://mistral.ai/news/mistral-5/",
+      },
+      {
+        date: "2026年12月16日",
+        title: "Gemini Titanium",
+        body: "Google 发布 Gemini Titanium，面向网络防御的前沿网络安全模型。它只向通过额外审核的 Fairwind Beacon 合作伙伴开放，定价为每百万输入 token 6 美元、输出 30 美元。",
+        by: "— 新闻 News",
+        href: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+      },
+      {
         date: "2026年12月15日",
         title: "Gemini Decision 2",
         body: "Google 发布 Gemini Decision 2，新的决策模型。它更快，在原生多模态和长上下文上更准，可以给文本、图像、音频和视频打分，而不按输出 token 收费。",

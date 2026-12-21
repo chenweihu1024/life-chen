@@ -6,6 +6,7 @@ const entry = {
     title: z.string(),
     date: z.coerce.date(),
     summary: z.string().optional(),
+    shelf: z.enum(["river", "library"]).optional(),
   }),
 };
 

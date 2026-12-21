@@ -7,24 +7,31 @@ import { withBase } from "../../lib/paths";
 const entries = (await getCollection("pits")).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
+
+function listDate(date: Date) {
+  return date.toISOString().slice(0, 10).replaceAll("-", ".");
+}
 ---
 
-<Base title="小泥坑">
+<Base title="小插曲">
   <div class="pits">
     <PageMast
-      en="PITS"
-      title="小泥坑 · 轻轻一踩"
-      sub="点滴坎坷亦是成长......"
-      subEn="A little stumble is still growth......"
+      en="ASIDES"
+      title="小插曲 · 琐碎日常"
+      sub="一些小的琐碎日常，也值得被认真记录..."
+      subEn="Small daily scraps, still worth writing down..."
     />
-    <section class="shelf" aria-label="小泥坑文章">
+    <section class="shelf" aria-label="小插曲文章">
       <ol class="list">
         {
           entries.map((entry, index) => (
             <li class="row">
               <a class="row-link" href={withBase(`/pits/${entry.id}/`)}>
                 <span class="index">{String(index + 1).padStart(2, "0")}</span>
-                <h3 class="name">{entry.data.title}</h3>
+                <span class="copy">
+                  <time datetime={entry.data.date.toISOString()}>{listDate(entry.data.date)}</time>
+                  <h3 class="name">{entry.data.title}</h3>
+                </span>
                 <span class="jump">了解 →</span>
               </a>
             </li>
@@ -70,6 +77,19 @@ const entries = (await getCollection("pits")).sort(
     font-weight: 400;
     letter-spacing: 0.08em;
     line-height: 1;
+  }
+
+  .copy {
+    min-width: 0;
+  }
+
+  time {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--faint);
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
   }
 
   .name {
