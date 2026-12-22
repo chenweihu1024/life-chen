@@ -6,10 +6,11 @@ import { thoughtSparks } from "../data/thought-sparks";
 import { withBase } from "../lib/paths";
 
 const riverOrder = [
-  "android-concepts-memory",
   "backend-architecture",
-  "variable-height-hero",
+  "android-client-server-communication",
+  "android-concepts-memory",
   "cross-platform-anti-degradation",
+  "variable-height-hero",
 ];
 
 const thoughts = await getCollection("thoughts");
@@ -34,6 +35,14 @@ const PAGE_SIZE = 3;
 
 function pageCount(total: number) {
   return Math.max(1, Math.ceil(total / PAGE_SIZE));
+}
+
+function pagesOf<T>(items: T[]) {
+  const pages: T[][] = [];
+  for (let i = 0; i < items.length; i += PAGE_SIZE) {
+    pages.push(items.slice(i, i + PAGE_SIZE));
+  }
+  return pages;
 }
 
 const sparks = [
@@ -99,27 +108,30 @@ const library = [
         </ul>
         <div class="page-list" data-page-list>
           {
-            sparkItems.map((spark, index) => (
-              <article
-                class:list={[
-                  "spark",
-                  "body" in spark && spark.body ? "spark-note" : undefined,
-                  index === 0 && "page-lead",
-                ]}
-                data-page-item
-                hidden={index >= PAGE_SIZE}
-              >
-                <p class="zh">{spark.zh}</p>
-                <p class="en">{spark.en}</p>
-                {"body" in spark && spark.body && <p class="body">{spark.body}</p>}
-                {"items" in spark && spark.items && (
-                  <ol class="points">
-                    {spark.items.map((item) => (
-                      <li>{item}</li>
-                    ))}
-                  </ol>
-                )}
-              </article>
+            pagesOf(sparkItems).map((pageItems, pageIndex) => (
+              <div class="page-sheet" data-page-sheet hidden={pageIndex !== 0}>
+                {pageItems.map((spark, index) => (
+                  <article
+                    class:list={[
+                      "spark",
+                      "body" in spark && spark.body ? "spark-note" : undefined,
+                      index === 0 && "page-lead",
+                    ]}
+                    data-page-item
+                  >
+                    <p class="zh">{spark.zh}</p>
+                    <p class="en">{spark.en}</p>
+                    {"body" in spark && spark.body && <p class="body">{spark.body}</p>}
+                    {"items" in spark && spark.items && (
+                      <ol class="points">
+                        {spark.items.map((item) => (
+                          <li>{item}</li>
+                        ))}
+                      </ol>
+                    )}
+                  </article>
+                ))}
+              </div>
             ))
           }
         </div>
@@ -149,21 +161,24 @@ const library = [
         </ul>
         <div class="page-list" data-page-list>
           {
-            rivers.map((entry, index) => (
-              <article
-                class:list={["spark", "river-entry", index === 0 && "page-lead"]}
-                data-page-item
-                hidden={index >= PAGE_SIZE}
-              >
-                <a class="river-link" href={withBase(`/thoughts/${entry.id}/`)}>
-                  <time datetime={entry.data.date.toISOString()}>{listDate(entry.data.date)}</time>
-                  <span class="river-main">
-                    <span class="zh">{entry.data.title}</span>
-                    <span class="jump" aria-hidden="true">→</span>
-                  </span>
-                  {entry.data.summary && <span class="en">{entry.data.summary}</span>}
-                </a>
-              </article>
+            pagesOf(rivers).map((pageItems, pageIndex) => (
+              <div class="page-sheet" data-page-sheet hidden={pageIndex !== 0}>
+                {pageItems.map((entry, index) => (
+                  <article
+                    class:list={["spark", "river-entry", index === 0 && "page-lead"]}
+                    data-page-item
+                  >
+                    <a class="river-link" href={withBase(`/thoughts/${entry.id}/`)}>
+                      <time datetime={entry.data.date.toISOString()}>{listDate(entry.data.date)}</time>
+                      <span class="river-main">
+                        <span class="zh">{entry.data.title}</span>
+                        <span class="jump" aria-hidden="true">→</span>
+                      </span>
+                      {entry.data.summary && <span class="en">{entry.data.summary}</span>}
+                    </a>
+                  </article>
+                ))}
+              </div>
             ))
           }
         </div>
@@ -194,21 +209,24 @@ const library = [
       </ul>
       <div class="page-list" data-page-list>
         {
-          libraryEntries.map((entry, index) => (
-            <article
-              class:list={["spark", "river-entry", index === 0 && "page-lead"]}
-              data-page-item
-              hidden={index >= PAGE_SIZE}
-            >
-              <a class="river-link" href={withBase(`/thoughts/${entry.id}/`)}>
-                <time datetime={entry.data.date.toISOString()}>{listDate(entry.data.date)}</time>
-                <span class="river-main">
-                  <span class="zh">{entry.data.title}</span>
-                  <span class="jump" aria-hidden="true">→</span>
-                </span>
-                {entry.data.summary && <span class="en">{entry.data.summary}</span>}
-              </a>
-            </article>
+          pagesOf(libraryEntries).map((pageItems, pageIndex) => (
+            <div class="page-sheet" data-page-sheet hidden={pageIndex !== 0}>
+              {pageItems.map((entry, index) => (
+                <article
+                  class:list={["spark", "river-entry", index === 0 && "page-lead"]}
+                  data-page-item
+                >
+                  <a class="river-link" href={withBase(`/thoughts/${entry.id}/`)}>
+                    <time datetime={entry.data.date.toISOString()}>{listDate(entry.data.date)}</time>
+                    <span class="river-main">
+                      <span class="zh">{entry.data.title}</span>
+                      <span class="jump" aria-hidden="true">→</span>
+                    </span>
+                    {entry.data.summary && <span class="en">{entry.data.summary}</span>}
+                  </a>
+                </article>
+              ))}
+            </div>
           ))
         }
       </div>
@@ -225,38 +243,52 @@ const library = [
 </Base>
 
 <script>
-  const PAGE_SIZE = 3;
+  const SLIDE_MS = 420;
 
-  function itemsOf(module: HTMLElement) {
-    return [...module.querySelectorAll<HTMLElement>("[data-page-item]")];
+  function sheetsOf(module: HTMLElement) {
+    return [...module.querySelectorAll<HTMLElement>("[data-page-sheet]")];
   }
 
-  function pageCount(total: number) {
-    return Math.max(1, Math.ceil(total / PAGE_SIZE));
+  function pageCount(module: HTMLElement) {
+    return Math.max(1, sheetsOf(module).length);
+  }
+
+  function setPagerStatus(module: HTMLElement, page: number, total: number) {
+    module.dataset.page = String(page);
+    const now = module.querySelector("[data-page-now]");
+    const pages = module.querySelector("[data-page-total]");
+    if (now) now.textContent = String(page);
+    if (pages) pages.textContent = String(total);
+  }
+
+  function resetSheet(sheet: HTMLElement) {
+    sheet.classList.remove("is-leaving", "is-entering", "is-out", "is-in");
+    sheet.style.transform = "";
+    sheet.style.transition = "";
   }
 
   function showPage(module: HTMLElement, page: number) {
-    const items = itemsOf(module);
-    const total = pageCount(items.length);
+    const sheets = sheetsOf(module);
+    const total = pageCount(module);
     const next = ((page - 1 + total) % total) + 1;
-    const start = (next - 1) * PAGE_SIZE;
-    items.forEach((item, index) => {
-      const onPage = index >= start && index < start + PAGE_SIZE;
-      item.hidden = !onPage;
-      item.classList.toggle("page-lead", onPage && index === start);
+    const list = module.querySelector<HTMLElement>("[data-page-list]");
+    sheets.forEach((sheet, index) => {
+      resetSheet(sheet);
+      sheet.hidden = index !== next - 1;
     });
-    module.dataset.page = String(next);
-    const now = module.querySelector("[data-page-now]");
-    const pages = module.querySelector("[data-page-total]");
-    if (now) now.textContent = String(next);
-    if (pages) pages.textContent = String(total);
+    if (list) {
+      list.classList.remove("is-sliding");
+      list.style.height = "";
+    }
+    module.dataset.sliding = "";
+    setPagerStatus(module, next, total);
   }
 
   function lockListHeight(module: HTMLElement) {
     const list = module.querySelector<HTMLElement>("[data-page-list]");
-    if (!list) return;
+    if (!list || module.dataset.sliding === "1") return;
     const current = Number(module.dataset.page || "1");
-    const total = pageCount(itemsOf(module).length);
+    const total = pageCount(module);
     let max = 0;
     list.style.minHeight = "";
     list.style.visibility = "hidden";
@@ -288,6 +320,72 @@ const library = [
     equalizePair();
   }
 
+  function turnPage(module: HTMLElement) {
+    if (module.dataset.sliding === "1") return;
+    const list = module.querySelector<HTMLElement>("[data-page-list]");
+    const sheets = sheetsOf(module);
+    const total = pageCount(module);
+    if (!list || total <= 1) return;
+
+    const current = Number(module.dataset.page || "1");
+    const next = (current % total) + 1;
+    const from = sheets[current - 1];
+    const to = sheets[next - 1];
+    if (!from || !to) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const top = window.scrollY;
+    const left = window.scrollX;
+
+    if (reduce) {
+      showPage(module, next);
+      equalizePair();
+      window.scrollTo(left, top);
+      return;
+    }
+
+    const turn = String(Number(module.dataset.turn || "0") + 1);
+    module.dataset.turn = turn;
+    module.dataset.sliding = "1";
+    list.classList.add("is-sliding");
+    list.style.height = `${list.offsetHeight}px`;
+
+    resetSheet(from);
+    resetSheet(to);
+    from.hidden = false;
+    to.hidden = false;
+    from.classList.add("is-leaving");
+    to.classList.add("is-entering");
+    to.getBoundingClientRect();
+
+    const finish = () => {
+      if (module.dataset.sliding !== "1" || module.dataset.turn !== turn) return;
+      showPage(module, next);
+      equalizePair();
+      window.scrollTo(left, top);
+    };
+
+    const onEnd = (event: TransitionEvent) => {
+      if (event.target !== to || event.propertyName !== "transform") return;
+      to.removeEventListener("transitionend", onEnd);
+      finish();
+    };
+    to.addEventListener("transitionend", onEnd);
+    window.setTimeout(finish, SLIDE_MS + 80);
+
+    const startSlide = () => {
+      if (module.dataset.sliding !== "1" || module.dataset.turn !== turn) return;
+      if (to.classList.contains("is-in")) return;
+      from.classList.add("is-out");
+      to.classList.add("is-in");
+      setPagerStatus(module, next, total);
+    };
+    requestAnimationFrame(() => {
+      requestAnimationFrame(startSlide);
+    });
+    window.setTimeout(startSlide, 32);
+  }
+
   function mountPagers() {
     const modules = [...document.querySelectorAll<HTMLElement>("[data-pager]")];
     if (!modules.length) return;
@@ -298,11 +396,7 @@ const library = [
       module.dataset.page = module.dataset.page || "1";
       module.querySelector("[data-page-next]")?.addEventListener("click", (event) => {
         event.preventDefault();
-        const top = window.scrollY;
-        const left = window.scrollX;
-        showPage(module, Number(module.dataset.page || "1") + 1);
-        equalizePair();
-        window.scrollTo(left, top);
+        turnPage(module);
       });
     });
 
@@ -311,6 +405,7 @@ const library = [
 
   document.addEventListener("astro:page-load", mountPagers);
   window.addEventListener("resize", () => {
+    if (document.querySelector("[data-sliding='1']")) return;
     if (document.querySelector("[data-pager]")) layoutPagers();
   });
 </script>
@@ -405,7 +500,34 @@ const library = [
   }
 
   .page-list {
+    position: relative;
     flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .page-sheet.is-leaving,
+  .page-sheet.is-entering {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    transition: transform 0.42s ease;
+  }
+
+  .page-sheet.is-leaving {
+    transform: translateX(0);
+  }
+
+  .page-sheet.is-entering {
+    transform: translateX(100%);
+  }
+
+  .page-sheet.is-leaving.is-out {
+    transform: translateX(-100%);
+  }
+
+  .page-sheet.is-entering.is-in {
+    transform: translateX(0);
   }
 
   .pager {
@@ -635,6 +757,11 @@ const library = [
 
     .seam-across::after {
       transform: translateX(120%);
+    }
+
+    .page-sheet.is-leaving,
+    .page-sheet.is-entering {
+      transition: none;
     }
   }
 

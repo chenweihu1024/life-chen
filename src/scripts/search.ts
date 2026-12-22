@@ -56,10 +56,22 @@ function shownDescription(item: SearchItem, query: string) {
   return `${start > 0 ? "…" : ""}${body.slice(start, end).trim()}${end < body.length ? "…" : ""}`;
 }
 
+function stickBelowNav(root: HTMLElement) {
+  const top = document.querySelector<HTMLElement>(".top");
+  if (!top) return;
+  const gap = 10;
+  root.style.setProperty(
+    "--search-stick-top",
+    `${Math.ceil(top.getBoundingClientRect().height) + gap}px`,
+  );
+}
+
 function mountSearch() {
   const root = document.querySelector<HTMLElement>("[data-search]");
   if (!root || root.dataset.ready === "1") return;
   root.dataset.ready = "1";
+  stickBelowNav(root);
+  window.addEventListener("resize", () => stickBelowNav(root));
 
   const dataEl = document.getElementById("search-index");
   const items = JSON.parse(dataEl?.textContent || "[]") as SearchItem[];

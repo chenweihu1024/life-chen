@@ -92,9 +92,13 @@ const indexJson = JSON.stringify(items).replaceAll("<", "\\u003c");
   }
 
   .search-side {
+    position: sticky;
+    top: var(--search-stick-top, 5.1rem);
+    z-index: 3;
     padding: 1.15rem 1.15rem 1.2rem;
     border: 1px solid rgba(196, 163, 106, 0.28);
-    background: rgba(244, 239, 230, 0.03);
+    background: rgba(7, 11, 20, 0.88);
+    backdrop-filter: saturate(120%) blur(12px);
   }
 
   .search-box {
@@ -240,6 +244,10 @@ const indexJson = JSON.stringify(items).replaceAll("<", "\\u003c");
   @media (max-width: 800px) {
     .search-board {
       grid-template-columns: 1fr;
+    }
+
+    .search-side {
+      top: var(--search-stick-top, 8.4rem);
     }
   }
 </style>
