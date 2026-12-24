@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import PageMast from "../components/PageMast.astro";
-import { sedimentRepo as repo, sedimentSkills as skills } from "../data/skills";
+import { sedimentRepo as repo, featuredSedimentSkills as skills } from "../data/skills";
 import { withBase } from "../lib/paths";
 ---
 
@@ -30,7 +30,7 @@ import { withBase } from "../lib/paths";
                 <span class="index">{String(index + 1).padStart(2, "0")}</span>
                 <div class="copy">
                   <p class="label">{skill.slug}</p>
-                  <h3 class="name">{skill.slug}</h3>
+                  <h3 class="name">{skill.name}</h3>
                   <p class="summary">{skill.summary}</p>
                 </div>
                 <span class="jump">了解 →</span>
@@ -45,6 +45,17 @@ import { withBase } from "../lib/paths";
           ))
         }
       </ol>
+      <p class="more-skills">
+        发现更多SKILL <a href={repo}>传送门</a>
+      </p>
+    </section>
+
+    <div class="seam seam-across" aria-hidden="true"></div>
+
+    <section class="continuing" aria-labelledby="continuing-title">
+      <p class="kicker">CONTINUING</p>
+      <h2 id="continuing-title" class="continuing-zh">其他更多可能性还在路上...</h2>
+      <p class="continuing-en">Other possibilities are still on the way......</p>
     </section>
   </div>
 </Base>
@@ -54,7 +65,7 @@ import { withBase } from "../lib/paths";
     width: min(70rem, 100%);
     margin-top: 2.35rem;
     margin-inline: auto;
-    padding-bottom: 6rem;
+    padding-bottom: 0;
   }
 
   .kicker {
@@ -170,14 +181,14 @@ import { withBase } from "../lib/paths";
   }
 
   .name {
-    margin: 0.28rem 0 0.3rem;
+    margin: 0.34rem 0 0.38rem;
     color: #e6dfd4;
-    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
-    font-size: 1.32rem;
+    font-family: var(--serif);
+    font-size: clamp(1.85rem, 3.1vw, 2.35rem);
     font-synthesis: none;
     font-weight: 400;
-    letter-spacing: 0.01em;
-    line-height: 1.25;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
   }
 
   .row-link:hover .name {
@@ -205,6 +216,110 @@ import { withBase } from "../lib/paths";
 
   .row-link:hover .jump {
     color: #e2c48a;
+  }
+
+  .more-skills {
+    margin: 2.1rem 0 0;
+    color: #f4efe6;
+    font-family: var(--serif);
+    font-size: clamp(1.28rem, 2.2vw, 1.55rem);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    line-height: 1.55;
+    text-align: right;
+  }
+
+  .more-skills a {
+    color: #f0d7a2;
+    text-decoration: none;
+  }
+
+  .more-skills a:hover {
+    color: #ffe3ad;
+  }
+
+  .seam-across {
+    position: relative;
+    width: min(70rem, 100%);
+    height: 4px;
+    margin: 2.8rem auto 0;
+    overflow: hidden;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(226, 196, 138, 0.42) 16%,
+      rgba(244, 214, 150, 0.78) 50%,
+      rgba(226, 196, 138, 0.42) 84%,
+      transparent 100%
+    );
+  }
+
+  .seam-across::after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 32%;
+    height: 4px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(255, 232, 176, 0.95),
+      transparent
+    );
+    animation: seam-across-drift 9s ease-in-out infinite;
+    content: "";
+  }
+
+  .continuing {
+    width: min(70rem, 100%);
+    margin: 2.6rem auto 0;
+    padding: 2.4rem 0 6rem;
+  }
+
+  .continuing .kicker {
+    margin-bottom: 0.95rem;
+  }
+
+  .continuing-zh {
+    margin: 0;
+    color: #e6dfd4;
+    font-family: var(--serif);
+    font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+    font-synthesis: none;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    line-height: 1.45;
+  }
+
+  .continuing-en {
+    margin: 0.35rem 0 0;
+    color: var(--faint);
+    font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    font-size: 0.82rem;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.55;
+  }
+
+  @keyframes seam-across-drift {
+    0%,
+    100% {
+      transform: translateX(-20%);
+      opacity: 0.42;
+    }
+    50% {
+      transform: translateX(280%);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seam-across::after {
+      animation: none;
+      opacity: 0.7;
+      transform: translateX(120%);
+    }
   }
 
   @media (max-width: 800px) {

@@ -111,9 +111,9 @@ export async function buildSearchIndex(): Promise<SearchItem[]> {
       id: `sediment:${skill.slug}`,
       section: "sediment",
       sectionLabel: "沉淀",
-      title: skill.slug,
+      title: skill.name,
       description: skill.summary,
-      body: skill.summary,
+      body: `${skill.name} ${skill.slug} ${skill.summary}`,
       href: withBase(`/sediment/${skill.slug}/`),
     });
   }
